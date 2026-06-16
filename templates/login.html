@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Coopidrogas — Sistema de Selladas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy-950: #060d1f;
+    --navy-800: #0f2044;
+    --navy-600: #1e3a73;
+    --navy-500: #254d99;
+    --navy-400: #3b6cc7;
+    --amber-600: #d97706;
+    --amber-500: #f59e0b;
+    --amber-400: #fbbf24;
+    --emerald-500: #10b981;
+    --rose-600:  #e11d48;
+    --rose-bg:   rgba(244,63,94,.08);
+    --rose-brd:  rgba(244,63,94,.28);
+    --font: 'DM Sans', sans-serif;
+    --display: 'Bebas Neue', sans-serif;
+    --tx: .2s cubic-bezier(.4,0,.2,1);
+  }
+
+  html, body { height: 100%; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+
+  /* ══ LAYOUT: PANTALLA DIVIDIDA ═══════════════════════════ */
+  .login-page {
+    display: grid;
+    grid-template-columns: 1fr 460px;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── LADO IZQUIERDO: FOTO ─────────────────────────────── */
+  .login-photo {
+    position: relative;
+    background-image: url("{{ url_for('static', filename='img/coopidrogas.jpg') }}");
+    background-size: cover;
+    background-position: center 35%;
+  }
+
+  /* Gradiente sobre la foto */
+  .login-photo::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(to right, rgba(6,13,31,.85) 0%, rgba(15,32,68,.7) 60%, rgba(6,13,31,.5) 100%),
+      linear-gradient(to top, rgba(6,13,31,.9) 0%, transparent 50%);
+    z-index: 1;
+  }
+
+  /* Corte diagonal que empalma con el panel blanco */
+  .login-photo::after {
+    content: '';
+    position: absolute;
+    top: 0; right: -2px; bottom: 0;
+    width: 72px;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    background: #ffffff;
+    z-index: 3;
+  }
+  body.dark .login-photo::after { background: #0a1422; }
+
+  /* Contenido dentro de la foto */
+  .photo-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    padding: 52px 80px 52px 56px;
+    height: 100%;
+    color: #fff;
+  }
+
+  /* Logo sobre la foto */
+  .photo-logo {
+    display: flex; align-items: center; gap: 14px;
+    animation: fade-up .6s ease both;
+  }
+  .logo-pill {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+    border-radius: 13px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.35rem;
+    box-shadow: 0 6px 22px rgba(245,158,11,.45);
+    animation: float 4s ease-in-out infinite;
+  }
+  .logo-text-main {
+    font-family: var(--display);
+    font-size: 1.55rem; letter-spacing: .09em; color: #fff; line-height: 1;
+  }
+  .logo-text-sub {
+    font-size: .65rem; color: rgba(255,255,255,.55); margin-top: 3px;
+    text-transform: uppercase; letter-spacing: .06em; font-weight: 500;
+  }
+
+  /* Hero texto */
+  .photo-hero {
+    animation: fade-up .7s ease both .2s;
+  }
+  .photo-hero-label {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--amber-400);
+    margin-bottom: 16px;
+  }
+  .photo-hero-label::before {
+    content: ''; display: inline-block;
+    width: 28px; height: 2px; background: var(--amber-400);
+    border-radius: 99px;
+  }
+  .photo-hero h2 {
+    font-family: var(--display);
+    font-size: 3.4rem; line-height: 1.02;
+    letter-spacing: .04em; color: #fff;
+    text-shadow: 0 3px 24px rgba(0,0,0,.5);
+    margin-bottom: 18px;
+  }
+  .photo-hero h2 em {
+    font-style: normal; color: var(--amber-400);
+  }
+  .photo-hero p {
+    font-size: .87rem; color: rgba(255,255,255,.7);
+    max-width: 400px; line-height: 1.75; font-weight: 400;
+  }
+
+  /* Stats */
+  .photo-stats {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    animation: fade-up .7s ease both .4s;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(10px);
+    border-radius: 12px; padding: 14px 20px; text-align: center;
+    transition: background var(--tx), transform var(--tx);
+    cursor: default;
+  }
+  .stat-pill:hover { background: rgba(255,255,255,.15); transform: translateY(-2px); }
+  .stat-pill-val {
+    font-family: var(--display);
+    font-size: 1.55rem; color: var(--amber-400); letter-spacing: .03em; line-height: 1;
+  }
+  .stat-pill-lbl {
+    font-size: .63rem; color: rgba(255,255,255,.5); margin-top: 4px;
+    text-transform: uppercase; letter-spacing: .07em; font-weight: 600;
+  }
+
+  /* ── LADO DERECHO: FORMULARIO ─────────────────────────── */
+  .login-panel {
+    background: #ffffff;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 56px 52px;
+    position: relative; z-index: 2;
+    box-shadow: -24px 0 64px rgba(6,13,31,.22);
+    animation: slide-right .55s cubic-bezier(.34,1.2,.64,1) both .1s;
+  }
+  body.dark .login-panel { background: #0a1422; }
+
+  .panel-inner { width: 100%; max-width: 330px; }
+
+  /* Encabezado */
+  .panel-head { margin-bottom: 32px; }
+  .panel-live {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px; border-radius: 99px;
+    background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.25);
+    font-size: .66rem; font-weight: 700; color: #059669;
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--emerald-500);
+    animation: pulse-green 2s infinite;
+  }
+  .panel-title {
+    font-family: var(--display);
+    font-size: 1.9rem; letter-spacing: .04em;
+    color: var(--navy-800); line-height: 1; margin-bottom: 6px;
+  }
+  body.dark .panel-title { color: #e8f0fe; }
+  .panel-sub { font-size: .79rem; color: #94a3b8; font-weight: 500; }
+
+  /* Error */
+  .login-error {
+    background: var(--rose-bg); border: 1px solid var(--rose-brd);
+    border-radius: 9px; color: var(--rose-600);
+    padding: 11px 14px; font-size: .8rem;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+    animation: shake .4s ease;
+  }
+
+  /* Campos */
+  .field-grp { margin-bottom: 16px; }
+  .field-lbl {
+    display: block; font-size: .68rem; font-weight: 700;
+    color: #64748b; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: .07em;
+  }
+  .field-wrap { position: relative; }
+  .f-icon {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); font-size: .85rem;
+    pointer-events: none; color: #94a3b8;
+    transition: color var(--tx);
+  }
+  .field-wrap:focus-within .f-icon { color: var(--navy-500); }
+  .f-input {
+    width: 100%; font-family: var(--font); font-size: .875rem;
+    background: #f8fafd; color: #0f172a;
+    border: 1.5px solid #e2e8f2; border-radius: 10px;
+    padding: 11px 12px 11px 38px; outline: none;
+    transition: border-color var(--tx), box-shadow var(--tx), background var(--tx);
+  }
+  body.dark .f-input { background: #0d1829; color: #e8f0fe; border-color: #1a2d4a; }
+  .f-input:focus {
+    border-color: var(--navy-400);
+    box-shadow: 0 0 0 3px rgba(59,108,199,.12);
+    background: #fff;
+  }
+  body.dark .f-input:focus { background: #101e33; }
+  .f-input::placeholder { color: #cbd5e1; }
+  .pw-eye {
+    position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: #94a3b8; font-size: .8rem; padding: 4px 6px;
+    border-radius: 6px; transition: color var(--tx), background var(--tx);
+  }
+  .pw-eye:hover { color: var(--navy-500); background: rgba(59,108,199,.08); }
+
+  /* Botón login */
+  .btn-login {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--amber-500) 0%, var(--amber-600) 100%);
+    color: var(--navy-950); border: none; border-radius: 10px;
+    font-family: var(--display); font-size: 1.05rem; letter-spacing: .1em;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(245,158,11,.38);
+    transition: transform var(--tx), box-shadow var(--tx);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 6px;
+    position: relative; overflow: hidden;
+  }
+  .btn-login::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(rgba(255,255,255,.14), transparent);
+    pointer-events: none;
+  }
+  .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(245,158,11,.48); }
+  .btn-login:active { transform: scale(.98); }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 24px 0 18px; color: #cbd5e1;
+    font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em;
+  }
+  .divider::before,.divider::after {
+    content: ''; flex: 1; height: 1px; background: #e2e8f2;
+  }
+  body.dark .divider { color: #243a5e; }
+  body.dark .divider::before, body.dark .divider::after { background: #1a2d4a; }
+
+  .dark-row {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: .76rem; color: #94a3b8;
+  }
+  .dark-toggle {
+    width: 40px; height: 22px; background: #e2e8f2; border-radius: 99px;
+    border: none; cursor: pointer; position: relative; transition: background .25s;
+    flex-shrink: 0;
+  }
+  .dark-toggle::after {
+    content: '☀️'; position: absolute; top: 50%; left: 3px;
+    transform: translateY(-50%); font-size: 11px; line-height: 1;
+    transition: left .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  body.dark .dark-toggle { background: var(--navy-500); }
+  body.dark .dark-toggle::after { content: '🌙'; left: 21px; }
+
+  .panel-footer {
+    margin-top: 28px; text-align: center;
+    font-size: .68rem; color: #cbd5e1; line-height: 1.7;
+  }
+  body.dark .panel-footer { color: #2a3f60; }
+
+  /* ══ ANIMACIONES ════════════════════════════════════════ */
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes fade-up {
+    from { transform: translateY(28px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes slide-right {
+    from { transform: translateX(60px); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-6px); }
+    40%,80% { transform: translateX(6px); }
+  }
+  @keyframes pulse-green {
+    0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
+    50%      { box-shadow: 0 0 0 4px rgba(16,185,129,0); }
+  }
+
+  /* ══ RESPONSIVE ═════════════════════════════════════════ */
+  @media (max-width: 860px) {
+    .login-page {
+      grid-template-columns: 1fr;
+      grid-template-rows: 260px 1fr;
+    }
+    .login-photo::after { display: none; }
+    .photo-content { padding: 28px 28px 36px; justify-content: flex-end; }
+    .photo-hero h2 { font-size: 2.2rem; }
+    .photo-stats { display: none; }
+    .login-panel { padding: 36px 28px; box-shadow: none; animation: none; }
+    .panel-inner { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- ══ PANEL IZQUIERDO — IMAGEN ══════════════════════════ -->
+  <div class="login-photo">
+    <div class="photo-content">
+
+      <!-- Logo -->
+      <div class="photo-logo">
+        <div class="logo-pill">💊</div>
+        <div>
+          <div class="logo-text-main">COOPIDROGAS</div>
+          <div class="logo-text-sub">Cooperativa Nacional de Droguistas Detallistas</div>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="photo-hero">
+        <div class="photo-hero-label">Prototipo Interno v2.0</div>
+        <h2>SISTEMA DE<br><em>CONTROL</em><br>DE SELLADAS</h2>
+        <p>
+          Plataforma de gestión logística para el registro y trazabilidad
+          de selladas por ruta. Escaneo en tiempo real, control de errores
+          y reporte de novedades al administrador.
+        </p>
+      </div>
+
+      <!-- Stats -->
+      <div class="photo-stats">
+        <div class="stat-pill">
+          <div class="stat-pill-val">6+</div>
+          <div class="stat-pill-lbl">Rutas activas</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-pill-val">20+</div>
+          <div class="stat-pill-lbl">Productos/ruta</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-pill-val">100%</div>
+          <div class="stat-pill-lbl">Trazabilidad</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ PANEL DERECHO — FORMULARIO ═══════════════════════ -->
+  <div class="login-panel">
+    <div class="panel-inner">
+
+      <div class="panel-head">
+        <div class="panel-live">
+          <span class="live-dot"></span>
+          Sistema activo
+        </div>
+        <div class="panel-title">BIENVENIDO</div>
+        <div class="panel-sub">Ingresa tus credenciales para acceder</div>
+      </div>
+
+      {% if error %}
+      <div class="login-error">⚠️ {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" autocomplete="off">
+
+        <div class="field-grp">
+          <label class="field-lbl" for="inp-user">Usuario</label>
+          <div class="field-wrap">
+            <span class="f-icon">👤</span>
+            <input class="f-input" type="text" id="inp-user" name="usuario"
+                   placeholder="Ingresa tu usuario"
+                   required autofocus autocomplete="username">
+          </div>
+        </div>
+
+        <div class="field-grp">
+          <label class="field-lbl" for="inp-pw">Contraseña</label>
+          <div class="field-wrap">
+            <span class="f-icon">🔒</span>
+            <input class="f-input" type="password" id="inp-pw" name="password"
+                   placeholder="••••••••"
+                   required autocomplete="current-password"
+                   style="padding-right:42px;">
+            <button type="button" class="pw-eye" onclick="togglePw()" title="Mostrar/ocultar">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login">
+          INGRESAR AL SISTEMA →
+        </button>
+
+      </form>
+
+      <div class="divider">preferencias</div>
+      <div class="dark-row">
+        <span>Modo oscuro</span>
+        <button class="dark-toggle" onclick="toggleDark()" title="Cambiar tema"></button>
+      </div>
+
+      <div class="panel-footer">
+        © 2026 Desarrollado por Nelson Lopez<br>
+        Control Logístico de Selladas · Coopidrogas · Cota
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('coop_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+(function() {
+  if (localStorage.getItem('coop_theme') === 'dark') document.body.classList.add('dark');
+})();
+
+function togglePw() {
+  const i = document.getElementById('inp-pw');
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

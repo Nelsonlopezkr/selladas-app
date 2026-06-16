@@ -1,0 +1,1677 @@
+{% from 'footer.html' import footer %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Manual de Usuario — Coopidrogas</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   MANUAL DE USUARIO — Coopidrogas
+   Diseño: acordeón + tarjetas + pasos numerados
+══════════════════════════════════════════════════════════════════ */
+
+/* ── Variables extra ─────────────────────────────────────── */
+:root {
+  --man-sidebar-w: 260px;
+}
+
+/* ── Layout manual ───────────────────────────────────────── */
+.man-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* ── Sidebar índice ──────────────────────────────────────── */
+.man-index {
+  width: var(--man-sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+.man-index-title {
+  font-size: .68rem;
+  font-weight: 800;
+  color: var(--text-4);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.man-index-section {
+  margin-bottom: 8px;
+}
+.man-index-group {
+  font-size: .7rem;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 8px 6px 4px;
+}
+.man-index-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--text-4);
+  text-decoration: none;
+  transition: all var(--tx);
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font);
+}
+.man-index-link:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.man-index-link.active {
+  background: rgba(245, 158, 11, .1);
+  color: var(--accent-600);
+  font-weight: 700;
+}
+.man-index-icon { font-size: .9rem; flex-shrink: 0; width: 20px; text-align: center; }
+
+/* ── Contenido ───────────────────────────────────────────── */
+.man-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Hero ────────────────────────────────────────────────── */
+.man-hero {
+  background: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-800) 50%, #1e1b4b 100%);
+  border-radius: var(--r-xl);
+  padding: 40px 48px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.man-hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+}
+.man-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 40%;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(245,158,11,.08);
+}
+.man-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(245,158,11,.2);
+  border: 1px solid rgba(245,158,11,.3);
+  color: #fbbf24;
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 4px 12px;
+  border-radius: var(--r-full);
+  margin-bottom: 16px;
+}
+.man-hero h1 {
+  font-family: var(--display);
+  font-size: 2.4rem;
+  color: #fff;
+  margin-bottom: 10px;
+  line-height: 1.1;
+}
+.man-hero p {
+  color: rgba(255,255,255,.7);
+  font-size: .88rem;
+  max-width: 520px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+.man-hero-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.man-hero-pill {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  color: #fff;
+  border-radius: var(--r-full);
+  padding: 5px 14px;
+  font-size: .74rem;
+  font-weight: 600;
+}
+
+/* ── Secciones ───────────────────────────────────────────── */
+.man-section {
+  display: none;
+  animation: fade-up .25s ease both;
+}
+.man-section.active {
+  display: block;
+}
+
+/* ── Role selector ───────────────────────────────────────── */
+.role-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.role-tab {
+  flex: 1;
+  padding: 16px 20px;
+  border-radius: var(--r-lg);
+  border: 2px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: all var(--tx-md);
+  text-align: center;
+  font-family: var(--font);
+}
+.role-tab:hover {
+  border-color: var(--brand-400);
+  background: var(--bg-hover);
+}
+.role-tab.active-admin {
+  border-color: var(--brand-500);
+  background: linear-gradient(135deg, rgba(99,102,241,.08), rgba(99,102,241,.04));
+}
+.role-tab.active-operario {
+  border-color: var(--accent-500);
+  background: linear-gradient(135deg, rgba(245,158,11,.08), rgba(245,158,11,.04));
+}
+.role-tab-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+.role-tab-title {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  letter-spacing: .03em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.role-tab-sub { font-size: .75rem; color: var(--text-4); }
+
+/* ── Acordeón ────────────────────────────────────────────── */
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.acc-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: box-shadow var(--tx-md);
+}
+.acc-item:hover { box-shadow: var(--sh); }
+.acc-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--tx);
+}
+.acc-header:hover { background: var(--bg-hover); }
+.acc-icon-wrap {
+  width: 38px; height: 38px;
+  border-radius: var(--r);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.acc-info { flex: 1; }
+.acc-title {
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.acc-subtitle { font-size: .73rem; color: var(--text-4); }
+.acc-chevron {
+  color: var(--text-4);
+  font-size: .8rem;
+  transition: transform var(--tx-md);
+  flex-shrink: 0;
+}
+.acc-item.open .acc-chevron { transform: rotate(180deg); }
+.acc-item.open .acc-header { border-bottom: 1px solid var(--border); }
+.acc-body {
+  display: none;
+  padding: 20px 24px;
+}
+.acc-item.open .acc-body { display: block; animation: fade-up .2s ease; }
+
+/* ── Pasos numerados ─────────────────────────────────────── */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.step {
+  display: flex;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 20px;
+}
+.step:last-child { padding-bottom: 0; }
+.step:last-child .step-line { display: none; }
+.step-num {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.step-line {
+  position: absolute;
+  left: 17px;
+  top: 34px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.step-content { flex: 1; padding-top: 6px; }
+.step-title {
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+.step-desc {
+  font-size: .8rem;
+  color: var(--text-3);
+  line-height: 1.65;
+}
+.step-tip {
+  margin-top: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-500);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  font-size: .76rem;
+  color: var(--text-3);
+}
+.step-tip strong { color: var(--accent-600); }
+
+/* ── Info cards grid ─────────────────────────────────────── */
+.info-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.info-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  transition: all var(--tx-md);
+}
+.info-card:hover {
+  background: var(--bg-card);
+  box-shadow: var(--sh);
+  transform: translateY(-2px);
+}
+.info-card-icon { font-size: 1.6rem; margin-bottom: 8px; }
+.info-card-title {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.info-card-desc { font-size: .75rem; color: var(--text-4); line-height: 1.55; }
+
+/* ── Alerta de tip ───────────────────────────────────────── */
+.man-tip {
+  display: flex;
+  gap: 10px;
+  background: rgba(245,158,11,.06);
+  border: 1px solid rgba(245,158,11,.2);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-size: .8rem;
+  color: var(--text-3);
+}
+.man-tip-icon { font-size: 1.1rem; flex-shrink: 0; }
+.man-warning {
+  background: rgba(244,63,94,.06);
+  border-color: rgba(244,63,94,.2);
+}
+.man-info {
+  background: rgba(99,102,241,.06);
+  border-color: rgba(99,102,241,.2);
+}
+
+/* ── Tabla de atajos ─────────────────────────────────────── */
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .8rem;
+}
+.shortcut-row:last-child { border-bottom: none; }
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-bottom: 2px solid var(--border-3);
+  border-radius: var(--r-xs);
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+/* ── FAQ ─────────────────────────────────────────────────── */
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.faq-q {
+  padding: 14px 18px;
+  font-size: .83rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card);
+  transition: background var(--tx);
+}
+.faq-q:hover { background: var(--bg-hover); }
+.faq-a {
+  display: none;
+  padding: 12px 18px 14px;
+  font-size: .8rem;
+  color: var(--text-3);
+  line-height: 1.65;
+  background: var(--bg-2);
+  border-top: 1px solid var(--border);
+}
+.faq-item.open .faq-a { display: block; animation: fade-up .2s ease; }
+.faq-item.open .faq-chevron { transform: rotate(180deg); }
+.faq-chevron { transition: transform var(--tx-md); }
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .man-layout { flex-direction: column; }
+  .man-index { width: 100%; position: static; max-height: none; }
+  .man-hero { padding: 28px 24px; }
+  .man-hero h1 { font-size: 1.8rem; }
+  .role-tabs { flex-direction: column; }
+  :root { --man-sidebar-w: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOPBAR ──────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-icon">💊</div>
+    <span style="font-family:var(--display);font-size:1.05rem;letter-spacing:.05em;">COOPIDROGAS</span>
+    <span class="badge badge-blue">Manual de Usuario</span>
+  </div>
+  <div class="topbar-actions">
+    {% if rol == 'admin' %}
+    <a href="/admin"     class="btn btn-ghost btn-sm">⚙️ Admin</a>
+    <a href="/dashboard" class="btn btn-ghost btn-sm">📊 Dashboard</a>
+    <a href="/reportes"  class="btn btn-ghost btn-sm">📈 Reportes</a>
+    {% else %}
+    <a href="/ruta"      class="btn btn-ghost btn-sm">🗺️ Mi Ruta</a>
+    {% endif %}
+    <a href="/manual"    class="btn btn-accent btn-sm">📖 Manual</a>
+    <button class="dark-toggle" onclick="toggleDark()"></button>
+    <a href="/logout" class="btn btn-ghost btn-sm">⏻ Salir</a>
+  </div>
+</header>
+
+<div class="main-wrap">
+<div class="page-content">
+
+  <div class="page-breadcrumb">
+    <span>🏠 Inicio</span><span class="sep">›</span><span>📖 Manual de Usuario</span>
+  </div>
+
+  <!-- ── HERO ───────────────────────────────────────────────────── -->
+  <div class="man-hero">
+    <div class="man-hero-badge">📖 Documentación oficial v2.0</div>
+    <h1>Manual de Usuario<br>Coopidrogas</h1>
+    <p>
+      Guía completa de uso del Sistema de Control de Selladas.
+      Aprende a manejar rutas, escanear productos, reportar novedades
+      y gestionar el sistema de forma profesional.
+    </p>
+    <div class="man-hero-pills">
+      <span class="man-hero-pill">👷 Operarios</span>
+      <span class="man-hero-pill">⚙️ Administradores</span>
+      <span class="man-hero-pill">📊 Reportes</span>
+      <span class="man-hero-pill">💡 Tips & FAQ</span>
+    </div>
+  </div>
+
+  <!-- ── LAYOUT ─────────────────────────────────────────────────── -->
+  <div class="man-layout">
+
+    <!-- ── ÍNDICE LATERAL ───────────────────────────────────────── -->
+    <aside class="man-index">
+      <div class="man-index-title">📑 Contenido</div>
+
+      <div class="man-index-section">
+        <div class="man-index-group">🌐 General</div>
+        <button class="man-index-link active" onclick="mostrarSeccion('bienvenida', this)">
+          <span class="man-index-icon">🏠</span> Bienvenida
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('acceso', this)">
+          <span class="man-index-icon">🔐</span> Inicio de Sesión
+        </button>
+      </div>
+
+      <div class="man-index-section">
+        <div class="man-index-group">👷 Operario</div>
+        <button class="man-index-link" onclick="mostrarSeccion('op-rutas', this)">
+          <span class="man-index-icon">🗺️</span> Ver Rutas
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('op-escaneo', this)">
+          <span class="man-index-icon">📡</span> Escanear Cubetas
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('op-novedades', this)">
+          <span class="man-index-icon">⚠️</span> Reportar Novedad
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('op-finalizar', this)">
+          <span class="man-index-icon">🏁</span> Finalizar Ruta
+        </button>
+      </div>
+
+      <div class="man-index-section">
+        <div class="man-index-group">⚙️ Administrador</div>
+        <button class="man-index-link" onclick="mostrarSeccion('ad-dashboard', this)">
+          <span class="man-index-icon">📊</span> Dashboard
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('ad-rutas', this)">
+          <span class="man-index-icon">🗺️</span> Gestionar Rutas
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('ad-usuarios', this)">
+          <span class="man-index-icon">👥</span> Gestionar Usuarios
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('ad-novedades', this)">
+          <span class="man-index-icon">📋</span> Novedades
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('ad-reportes', this)">
+          <span class="man-index-icon">📈</span> Reportes y Exportación
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('ad-auditoria', this)">
+          <span class="man-index-icon">🔍</span> Bitácora
+        </button>
+      </div>
+
+      <div class="man-index-section">
+        <div class="man-index-group">💡 Referencia</div>
+        <button class="man-index-link" onclick="mostrarSeccion('atajos', this)">
+          <span class="man-index-icon">⌨️</span> Atajos de Teclado
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('glosario', this)">
+          <span class="man-index-icon">📚</span> Glosario
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('faq', this)">
+          <span class="man-index-icon">❓</span> Preguntas Frecuentes
+        </button>
+        <button class="man-index-link" onclick="mostrarSeccion('soporte', this)">
+          <span class="man-index-icon">💬</span> Soporte
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── CONTENIDO PRINCIPAL ──────────────────────────────────── -->
+    <div class="man-content">
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN: BIENVENIDA
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-bienvenida" class="man-section active">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">🏠 Bienvenida al Sistema</h1>
+          <p style="color:var(--text-4);margin-top:4px;">Conoce las funciones principales de Coopidrogas</p>
+        </div>
+
+        <div class="man-tip man-info" style="margin-top:16px;">
+          <span class="man-tip-icon">ℹ️</span>
+          <div>
+            <strong>¿Qué es Coopidrogas SCS?</strong><br>
+            Sistema de Control de Selladas para la gestión logística de rutas de distribución farmacéutica.
+            Permite escanear cubetas, registrar entregas, reportar novedades y analizar el desempeño operativo.
+          </div>
+        </div>
+
+        <div class="info-cards" style="margin-top:20px;">
+          <div class="info-card">
+            <div class="info-card-icon">📡</div>
+            <div class="info-card-title">Escaneo en tiempo real</div>
+            <div class="info-card-desc">Registra cubetas con lector de código de barras o digitando manualmente.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🗺️</div>
+            <div class="info-card-title">Control de rutas</div>
+            <div class="info-card-desc">Cada operario tiene una ruta asignada con lista de productos y metas.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">📊</div>
+            <div class="info-card-title">Dashboard ejecutivo</div>
+            <div class="info-card-desc">KPIs en tiempo real con gráficas de eficiencia y cumplimiento.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">📋</div>
+            <div class="info-card-title">Novedades</div>
+            <div class="info-card-desc">Reporta incidencias al administrador con seguimiento de estado.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">📥</div>
+            <div class="info-card-title">Exportación XLSX/PDF</div>
+            <div class="info-card-desc">Descarga reportes profesionales en Excel y PDF.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🔍</div>
+            <div class="info-card-title">Bitácora de auditoría</div>
+            <div class="info-card-desc">Registro completo de todas las acciones del sistema.</div>
+          </div>
+        </div>
+
+        <!-- Selector de rol -->
+        <h3 style="font-size:.9rem;font-weight:700;color:var(--text);margin:24px 0 12px;">¿Cuál es tu rol?</h3>
+        <div class="role-tabs">
+          <div class="role-tab active-admin" onclick="mostrarSeccion('acceso', document.querySelector('[onclick*=acceso]'))">
+            <span class="role-tab-icon">⚙️</span>
+            <div class="role-tab-title">ADMINISTRADOR</div>
+            <div class="role-tab-sub">Gestión de rutas, usuarios, reportes y configuración del sistema</div>
+          </div>
+          <div class="role-tab active-operario" onclick="mostrarSeccion('op-rutas', document.querySelector('[onclick*=op-rutas]'))">
+            <span class="role-tab-icon">👷</span>
+            <div class="role-tab-title">OPERARIO</div>
+            <div class="role-tab-sub">Escaneo de cubetas, registro de selladas y reporte de novedades</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN: INICIO DE SESIÓN
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-acceso" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">🔐 Inicio de Sesión</h1>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(99,102,241,.1);">🔑</div>
+              <div class="acc-info">
+                <div class="acc-title">Cómo acceder al sistema</div>
+                <div class="acc-subtitle">Pasos para iniciar sesión correctamente</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--brand-500);">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Abre el navegador</div>
+                    <div class="step-desc">Usa Chrome, Firefox o Edge (recomendado Chrome para mejor experiencia). Dirígete a la URL del sistema.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--brand-500);">2</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Ingresa tus credenciales</div>
+                    <div class="step-desc">Escribe tu <strong>nombre de usuario</strong> y <strong>contraseña</strong> en los campos correspondientes.</div>
+                    <div class="step-tip"><strong>💡 Tip:</strong> Puedes usar el botón 👁️ para mostrar/ocultar la contraseña.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--brand-500);">3</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Haz clic en "Ingresar al Sistema"</div>
+                    <div class="step-desc">El sistema te redirigirá automáticamente según tu rol: administrador al panel de administración, operario a su ruta asignada.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">✓</div>
+                  <div class="step-content">
+                    <div class="step-title">¡Listo! Sesión iniciada</div>
+                    <div class="step-desc">Verás el indicador verde "Sistema activo" en la pantalla de login cuando el sistema funcione correctamente.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(244,63,94,.1);">⚠️</div>
+              <div class="acc-info">
+                <div class="acc-title">Problemas al iniciar sesión</div>
+                <div class="acc-subtitle">Solución a errores comunes de acceso</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card">
+                  <div class="info-card-icon">❌</div>
+                  <div class="info-card-title">Usuario o contraseña incorrectos</div>
+                  <div class="info-card-desc">Verifica que no haya espacios adicionales. El sistema distingue mayúsculas y minúsculas. Contacta al administrador si olvidaste tus datos.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">🔒</div>
+                  <div class="info-card-title">Cuenta bloqueada</div>
+                  <div class="info-card-desc">Después de 5 intentos fallidos en 5 minutos, la IP queda bloqueada temporalmente. Espera o contacta al admin.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">⛔</div>
+                  <div class="info-card-title">Usuario inactivo</div>
+                  <div class="info-card-desc">El administrador puede desactivar cuentas. Contacta al admin para reactivar tu usuario.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(245,158,11,.1);">🌙</div>
+              <div class="acc-info">
+                <div class="acc-title">Modo oscuro</div>
+                <div class="acc-subtitle">Personaliza la apariencia del sistema</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <p style="font-size:.82rem;color:var(--text-3);margin-bottom:12px;">El sistema recuerda tu preferencia de tema entre sesiones. Puedes cambiarlo desde:</p>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">☀️</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Desde la pantalla de login</div>
+                    <div class="step-desc">Usa el interruptor de "Modo oscuro" antes de iniciar sesión.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">🌙</div>
+                  <div class="step-content">
+                    <div class="step-title">Desde la barra superior</div>
+                    <div class="step-desc">El botón ☀️/🌙 en la topbar cambia el tema en cualquier pantalla.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN OPERARIO: RUTAS
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-op-rutas" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">🗺️ Ver Rutas (Operario)</h1>
+        </div>
+
+        <div class="man-tip" style="margin-top:16px;">
+          <span class="man-tip-icon">💡</span>
+          <div>Al iniciar sesión, el sistema te redirige automáticamente a <strong>tu ruta asignada</strong>. Si no tienes ruta, contacta al administrador.</div>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(16,185,129,.1);">🗺️</div>
+              <div class="acc-info">
+                <div class="acc-title">Información de la ruta</div>
+                <div class="acc-subtitle">Qué información encuentras en la pantalla de ruta</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card">
+                  <div class="info-card-icon">🏪</div>
+                  <div class="info-card-title">Droguería</div>
+                  <div class="info-card-desc">Nombre del cliente, dirección, ciudad y número de planilla de la ruta.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">📊</div>
+                  <div class="info-card-title">Barra de progreso</div>
+                  <div class="info-card-desc">Muestra el avance total de selladas registradas vs total esperado.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">📦</div>
+                  <div class="info-card-title">Lista de productos</div>
+                  <div class="info-card-desc">Cada producto con su SELL-ID, cantidad registrada, total esperado y estado.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">🔴/🟡/🟢</div>
+                  <div class="info-card-title">Estado de productos</div>
+                  <div class="info-card-desc">⬜ Pendiente — 🟡 Parcial — ✅ Completo. Filtra por estado con los botones.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">📋</div>
+                  <div class="info-card-title">Historial de escaneos</div>
+                  <div class="info-card-desc">Registro cronológico de cada cubeta escaneada con hora, resultado y mensajes.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">🕒</div>
+                  <div class="info-card-title">Hora inicio / fin</div>
+                  <div class="info-card-desc">El sistema registra automáticamente cuando inicias y terminas la ruta.</div>
+                </div>
+              </div>
+
+              <div class="man-tip">
+                <span class="man-tip-icon">💡</span>
+                <div>Los administradores tienen acceso a <strong>todas las rutas</strong> y pueden navegar entre ellas desde el selector de ruta en la parte superior de la pantalla.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(14,165,233,.1);">🔍</div>
+              <div class="acc-info">
+                <div class="acc-title">Filtrar y buscar productos</div>
+                <div class="acc-subtitle">Cómo encontrar productos específicos rápidamente</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--info-500);">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Buscar por nombre</div>
+                    <div class="step-desc">Escribe el nombre del producto en el campo de búsqueda para filtrar en tiempo real.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--info-500);">2</div>
+                  <div class="step-content">
+                    <div class="step-title">Filtrar por estado</div>
+                    <div class="step-desc">Usa los botones de estado: <span class="badge badge-gray">Todos</span> <span class="badge badge-green">Completos</span> <span class="badge badge-yellow">Parciales</span> <span class="badge badge-red">Pendientes</span> para ver solo los productos de cada categoría.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN OPERARIO: ESCANEO
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-op-escaneo" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">📡 Escanear Cubetas</h1>
+        </div>
+
+        <div class="man-tip man-warning" style="margin-top:16px;">
+          <span class="man-tip-icon">⚠️</span>
+          <div>El escáner debe estar enfocado en el campo de código. Presiona <span class="kbd">F2</span> en cualquier momento para volver a enfocar el escáner.</div>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(245,158,11,.1);">📡</div>
+              <div class="acc-info">
+                <div class="acc-title">Proceso de escaneo</div>
+                <div class="acc-subtitle">Cómo registrar correctamente una cubeta</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Enfoca el campo de escaneo</div>
+                    <div class="step-desc">El campo amarillo-borde "Escáner de Cubetas" debe estar activo. Haz clic en él o presiona <span class="kbd">F2</span>.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">2</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Escanea o escribe el código</div>
+                    <div class="step-desc">Apunta el lector de código de barras a la cubeta. El código se ingresará automáticamente. También puedes escribirlo manualmente.</div>
+                    <div class="step-tip"><strong>💡 Tip:</strong> Los códigos válidos son alfanuméricos de hasta 30 caracteres (letras A-Z y números).</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">3</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Presiona Enter o el botón ⚡ Escanear</div>
+                    <div class="step-desc">El sistema procesará el código y mostrará el resultado inmediatamente.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">✓</div>
+                  <div class="step-content">
+                    <div class="step-title">Verifica el resultado</div>
+                    <div class="step-desc">
+                      <span style="color:var(--success-600);font-weight:700;">✅ Verde</span> = Cubeta registrada exitosamente.<br>
+                      <span style="color:var(--danger-600);font-weight:700;">❌ Rojo</span> = Error al procesar (duplicado, código inválido, producto incorrecto).
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(244,63,94,.1);">❌</div>
+              <div class="acc-info">
+                <div class="acc-title">Tipos de errores de escaneo</div>
+                <div class="acc-subtitle">Mensajes de error y cómo resolverlos</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card">
+                  <div class="info-card-icon">🔁</div>
+                  <div class="info-card-title">Cubeta Duplicada</div>
+                  <div class="info-card-desc">El código ya fue escaneado en esta ruta. <strong>No escanees la misma cubeta dos veces.</strong></div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">❓</div>
+                  <div class="info-card-title">Código No Reconocido</div>
+                  <div class="info-card-desc">El código no existe en la base de datos. Reporta una novedad al administrador.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">⛔</div>
+                  <div class="info-card-title">Producto No Corresponde</div>
+                  <div class="info-card-desc">El producto existe pero pertenece a otra ruta. Verifica que estés en la ruta correcta.</div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-icon">🏁</div>
+                  <div class="info-card-title">Planilla Cerrada</div>
+                  <div class="info-card-desc">La ruta ya fue finalizada completamente. No se permiten nuevos escaneos.</div>
+                </div>
+              </div>
+              <div class="man-tip man-warning">
+                <span class="man-tip-icon">⚠️</span>
+                <div>Si recibes errores frecuentes de "Producto No Corresponde", usa el botón <strong>⚠️ Solicitar Ayuda</strong> para reportar la incidencia al administrador.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(139,92,246,.1);">🏷️</div>
+              <div class="acc-info">
+                <div class="acc-title">Rótulo de información</div>
+                <div class="acc-subtitle">Qué significa cada dato del rótulo de confirmación</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <p style="font-size:.82rem;color:var(--text-3);margin-bottom:12px;">Después de cada escaneo exitoso aparece el rótulo con:</p>
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">🏷️</div><div class="info-card-title">SELL-ID</div><div class="info-card-desc">Identificador único de la sellada registrada (ej: SELL-0042).</div></div>
+                <div class="info-card"><div class="info-card-icon">💊</div><div class="info-card-title">Producto</div><div class="info-card-desc">Nombre del producto que corresponde al código escaneado.</div></div>
+                <div class="info-card"><div class="info-card-icon">🏪</div><div class="info-card-title">Droguería</div><div class="info-card-desc">Cliente al que pertenece esta ruta.</div></div>
+                <div class="info-card"><div class="info-card-icon">🔢</div><div class="info-card-title">Cantidad</div><div class="info-card-desc">Unidades registradas con este código.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN OPERARIO: NOVEDADES
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-op-novedades" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">⚠️ Reportar Novedad</h1>
+        </div>
+
+        <div class="man-tip" style="margin-top:16px;">
+          <span class="man-tip-icon">💡</span>
+          <div>Usa el botón rojo <strong>⚠️ Solicitar Ayuda</strong> en la parte inferior izquierda de la pantalla de ruta para enviar una novedad al administrador.</div>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(244,63,94,.1);">📨</div>
+              <div class="acc-info">
+                <div class="acc-title">Cómo reportar una novedad</div>
+                <div class="acc-subtitle">Paso a paso para enviar una incidencia</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--danger-500);">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Clic en ⚠️ Solicitar Ayuda</div>
+                    <div class="step-desc">El botón rojo aparece en la esquina inferior izquierda de la pantalla de ruta.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--danger-500);">2</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Selecciona el tipo de novedad</div>
+                    <div class="step-desc">
+                      <strong>No encontrado:</strong> Sellada no localizada en bodega.<br>
+                      <strong>Daño:</strong> Producto averiado o en mal estado.<br>
+                      <strong>Faltante:</strong> Producto no disponible.<br>
+                      <strong>Otro:</strong> Cualquier otra incidencia.
+                    </div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--danger-500);">3</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Selecciona la acción sugerida</div>
+                    <div class="step-desc">Indica qué esperas que haga el administrador: esperar instrucción, sacar del almacén, reemplazar o cancelar ítem.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--danger-500);">4</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Describe el problema</div>
+                    <div class="step-desc">Sé lo más detallado posible. Incluye el nombre del producto, el código de la cubeta y una descripción clara del problema.</div>
+                    <div class="step-tip"><strong>💡 Tip:</strong> Cuanto más detallado sea tu reporte, más rápido podrá resolver el administrador.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">✓</div>
+                  <div class="step-content">
+                    <div class="step-title">Envía la novedad</div>
+                    <div class="step-desc">Clic en "📨 Enviar al Admin". Recibirás confirmación y el administrador será notificado inmediatamente.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN OPERARIO: FINALIZAR RUTA
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-op-finalizar" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">🏁 Finalizar Ruta</h1>
+        </div>
+
+        <div class="man-tip man-info" style="margin-top:16px;">
+          <span class="man-tip-icon">ℹ️</span>
+          <div>La ruta se finaliza <strong>automáticamente</strong> cuando todos los productos alcanzan su cantidad total. No hay un botón de "finalizar" manual.</div>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(16,185,129,.1);">🎯</div>
+              <div class="acc-info">
+                <div class="acc-title">¿Cuándo se cierra automáticamente?</div>
+                <div class="acc-subtitle">Condiciones para que una ruta se marque como finalizada</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <p style="font-size:.82rem;color:var(--text-3);margin-bottom:16px;">La ruta cambia a estado <span class="badge badge-green">Finalizada</span> cuando:</p>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">✓</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Todos los productos están completos</div>
+                    <div class="step-desc">Cada producto en la lista muestra <span class="badge badge-green">✅ OK</span> (cantidad actual ≥ cantidad total).</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">✓</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">El sistema registra la hora de finalización</div>
+                    <div class="step-desc">Se calcula automáticamente la duración total: diferencia entre hora de inicio y hora de fin.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">🎉</div>
+                  <div class="step-content">
+                    <div class="step-title">Aparece la notificación de éxito</div>
+                    <div class="step-desc">El sistema muestra "🎉 Planilla Completada — Todos los productos fueron procesados exitosamente".</div>
+                  </div>
+                </div>
+              </div>
+              <div class="man-tip man-warning">
+                <span class="man-tip-icon">⚠️</span>
+                <div>Una vez finalizada la ruta <strong>no se pueden agregar más escaneos</strong>. Si necesitas hacer cambios, contacta al administrador para que resetee la ruta.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN ADMIN: DASHBOARD
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-ad-dashboard" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">📊 Dashboard Ejecutivo</h1>
+        </div>
+
+        <div class="man-tip man-info" style="margin-top:16px;">
+          <span class="man-tip-icon">🔄</span>
+          <div>El dashboard se actualiza automáticamente <strong>cada 30 segundos</strong>. También puedes hacer clic en "🔄 Actualizar" para refrescar manualmente.</div>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(99,102,241,.1);">📊</div>
+              <div class="acc-info">
+                <div class="acc-title">KPIs principales</div>
+                <div class="acc-subtitle">Indicadores clave visibles en el dashboard</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">⚡</div><div class="info-card-title">Escaneos Totales</div><div class="info-card-desc">Total de cubetas escaneadas en todas las rutas activas.</div></div>
+                <div class="info-card"><div class="info-card-icon">✅</div><div class="info-card-title">Cumplimiento %</div><div class="info-card-desc">Porcentaje de productos completados vs total esperado.</div></div>
+                <div class="info-card"><div class="info-card-icon">🎯</div><div class="info-card-title">Eficiencia %</div><div class="info-card-desc">100% menos el porcentaje de errores sobre escaneos totales.</div></div>
+                <div class="info-card"><div class="info-card-icon">⚠️</div><div class="info-card-title">Errores</div><div class="info-card-desc">Cubetas duplicadas o inválidas registradas.</div></div>
+                <div class="info-card"><div class="info-card-icon">👷</div><div class="info-card-title">Op. Activos</div><div class="info-card-desc">Operarios con rutas en estado "En proceso".</div></div>
+                <div class="info-card"><div class="info-card-icon">📋</div><div class="info-card-title">Nov. Pendientes</div><div class="info-card-desc">Novedades reportadas sin resolver.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(245,158,11,.1);">📈</div>
+              <div class="acc-info">
+                <div class="acc-title">Gráficas del dashboard</div>
+                <div class="acc-subtitle">Interpretación de las visualizaciones</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">📈</div><div class="info-card-title">Actividad por Hora</div><div class="info-card-desc">Escaneos y errores distribuidos por hora del día. Identifica picos de actividad.</div></div>
+                <div class="info-card"><div class="info-card-icon">🥧</div><div class="info-card-title">Estado de Rutas</div><div class="info-card-desc">Distribución circular: Finalizadas (verde), En proceso (azul), Pendientes (naranja).</div></div>
+                <div class="info-card"><div class="info-card-icon">📊</div><div class="info-card-title">Escaneos por Turno</div><div class="info-card-desc">Barras comparativas del volumen de trabajo de cada turno.</div></div>
+                <div class="info-card"><div class="info-card-icon">🎯</div><div class="info-card-title">Eficiencia por Turno</div><div class="info-card-desc">Barras horizontales mostrando el % de eficiencia de Henry, Germán y Jhonny.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN ADMIN: RUTAS
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-ad-rutas" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">🗺️ Gestionar Rutas</h1>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(16,185,129,.1);">➕</div>
+              <div class="acc-info">
+                <div class="acc-title">Crear nueva ruta</div>
+                <div class="acc-subtitle">Proceso completo de creación</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Ve a Admin → Tab "Rutas"</div>
+                    <div class="step-desc">Accede al panel de administración y haz clic en la pestaña 🗺️ Rutas.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">2</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Completa el formulario</div>
+                    <div class="step-desc"><strong>ID Ruta:</strong> Código único (ej: R24). <strong>Planilla:</strong> Número de planilla. <strong>Droguería, Dirección, Ciudad:</strong> Datos del cliente.</div>
+                    <div class="step-tip"><strong>💡 Ruta Masiva:</strong> Activa esta opción si la ruta tiene muchos productos y quieres una vista de tabla compacta.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">3</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Agrega los productos</div>
+                    <div class="step-desc">Clic en <strong>＋ Agregar</strong> para añadir filas o <strong>📋 Catálogo</strong> para importar los productos predefinidos. Indica la cantidad total esperada de cada producto.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">4</div>
+                  <div class="step-content">
+                    <div class="step-title">Clic en "🚀 Crear Ruta"</div>
+                    <div class="step-desc">La ruta aparecerá en la tabla de rutas con estado "Pendiente".</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(99,102,241,.1);">⚙️</div>
+              <div class="acc-info">
+                <div class="acc-title">Acciones sobre rutas</div>
+                <div class="acc-subtitle">Botones de acción disponibles en la tabla de rutas</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">👁️</div><div class="info-card-title">Ver ruta</div><div class="info-card-desc">Abre la vista de operario para ver el detalle completo de la ruta.</div></div>
+                <div class="info-card"><div class="info-card-icon">➕</div><div class="info-card-title">Agregar productos</div><div class="info-card-desc">Agrega nuevos productos a una ruta ya existente sin resetearla.</div></div>
+                <div class="info-card"><div class="info-card-icon">⬇️</div><div class="info-card-title">Exportar historial</div><div class="info-card-desc">Descarga el historial de escaneos de la ruta en formato XLSX.</div></div>
+                <div class="info-card"><div class="info-card-icon">🔄</div><div class="info-card-title">Resetear ruta</div><div class="info-card-desc">Borra todos los escaneos y reinicia la ruta a estado "Pendiente". ¡No es reversible!</div></div>
+                <div class="info-card"><div class="info-card-icon">🗑️</div><div class="info-card-title">Eliminar ruta</div><div class="info-card-desc">Elimina la ruta completamente. ¡Acción irreversible! Confirma antes de proceder.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN ADMIN: USUARIOS
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-ad-usuarios" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">👥 Gestionar Usuarios</h1>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(14,165,233,.1);">👤</div>
+              <div class="acc-info">
+                <div class="acc-title">Crear nuevo usuario</div>
+                <div class="acc-subtitle">Campos necesarios para registrar un operario o admin</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">🔤</div><div class="info-card-title">Usuario</div><div class="info-card-desc">Nombre de usuario único (ej: operario7). Sin espacios.</div></div>
+                <div class="info-card"><div class="info-card-icon">👤</div><div class="info-card-title">Nombre completo</div><div class="info-card-desc">Nombre real del operario para identificación en reportes.</div></div>
+                <div class="info-card"><div class="info-card-icon">🔒</div><div class="info-card-title">Contraseña</div><div class="info-card-desc">Mínimo 4 caracteres. Se almacena cifrada de forma segura.</div></div>
+                <div class="info-card"><div class="info-card-icon">🎭</div><div class="info-card-title">Rol</div><div class="info-card-desc"><strong>Admin:</strong> acceso total. <strong>Operario:</strong> solo su ruta asignada.</div></div>
+                <div class="info-card"><div class="info-card-icon">⏱️</div><div class="info-card-title">Turno</div><div class="info-card-desc">Asigna al operario al turno de Henry, Germán o Jhonny.</div></div>
+              </div>
+              <div class="man-tip">
+                <span class="man-tip-icon">💡</span>
+                <div>Después de crear el usuario, usa el formulario de <strong>"Asignar ruta"</strong> en la columna correspondiente para asignarle su ruta de trabajo.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(245,158,11,.1);">✏️</div>
+              <div class="acc-info">
+                <div class="acc-title">Editar usuario</div>
+                <div class="acc-subtitle">Cambiar contraseña, rol, turno o estado</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <p style="font-size:.82rem;color:var(--text-3);margin-bottom:12px;">En la tabla de usuarios, cada fila tiene un formulario inline de edición:</p>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Nueva contraseña (opcional)</div>
+                    <div class="step-desc">Deja el campo vacío si no quieres cambiarla. Solo escribe si deseas actualizarla.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">2</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Selecciona rol y turno</div>
+                    <div class="step-desc">Puedes cambiar el rol (Admin/Operario) y el turno asignado.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--accent-500);">3</div>
+                  <div class="step-content">
+                    <div class="step-title">Activar/Desactivar cuenta</div>
+                    <div class="step-desc">Cambia el estado a "Inactivo" para bloquear el acceso sin eliminar el usuario.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN ADMIN: NOVEDADES
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-ad-novedades" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">📋 Gestionar Novedades</h1>
+        </div>
+
+        <div class="man-tip man-warning" style="margin-top:16px;">
+          <span class="man-tip-icon">⚠️</span>
+          <div>Las novedades pendientes aparecen como <span class="badge badge-red">N activas</span> en el badge de la pestaña "Novedades". El contador se actualiza cada 15 segundos.</div>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(244,63,94,.1);">✅</div>
+              <div class="acc-info">
+                <div class="acc-title">Aprobar o rechazar novedades</div>
+                <div class="acc-subtitle">Proceso de gestión de incidencias reportadas</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Revisa la novedad</div>
+                    <div class="step-desc">Lee el tipo, observación y acción sugerida por el operario.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">2</div>
+                  <div class="step-line"></div>
+                  <div class="step-content">
+                    <div class="step-title">Clic en ✅ o ❌</div>
+                    <div class="step-desc">El botón verde ✅ abre el modal de aprobación. El botón rojo ❌ abre el modal de rechazo (requiere razón obligatoria).</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num" style="background:var(--success-500);">3</div>
+                  <div class="step-content">
+                    <div class="step-title">Escribe la nota de resolución</div>
+                    <div class="step-desc">Ingresa las instrucciones o razón de la decisión. Esta nota queda registrada en el historial.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="info-cards" style="margin-top:16px;">
+                <div class="info-card"><div class="info-card-icon">⏳</div><div class="info-card-title">Pendiente</div><div class="info-card-desc">La novedad fue reportada y espera respuesta del administrador.</div></div>
+                <div class="info-card"><div class="info-card-icon">✅</div><div class="info-card-title">Aprobada</div><div class="info-card-desc">El admin aprobó la solicitud del operario.</div></div>
+                <div class="info-card"><div class="info-card-icon">❌</div><div class="info-card-title">Rechazada</div><div class="info-card-desc">El admin rechazó con una razón documentada.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN ADMIN: REPORTES
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-ad-reportes" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">📈 Reportes y Exportación</h1>
+        </div>
+
+        <div class="man-tip" style="margin-top:16px;">
+          <span class="man-tip-icon">📥</span>
+          <div>Los reportes XLSX incluyen <strong>múltiples hojas</strong> con datos detallados, colores corporativos y fórmulas de totales automáticas.</div>
+        </div>
+
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(16,185,129,.1);">📊</div>
+              <div class="acc-info">
+                <div class="acc-title">Módulo de Reportes</div>
+                <div class="acc-subtitle">Secciones disponibles en /reportes</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">🏠</div><div class="info-card-title">Resumen General</div><div class="info-card-desc">KPIs globales + gráficas de estados y novedades por tipo.</div></div>
+                <div class="info-card"><div class="info-card-icon">⏱️</div><div class="info-card-title">Por Turno</div><div class="info-card-desc">Detalle de escaneos, eficiencia y operarios de cada turno.</div></div>
+                <div class="info-card"><div class="info-card-icon">👷</div><div class="info-card-title">Por Operario</div><div class="info-card-desc">Ranking individual con filtros por turno, estado y búsqueda.</div></div>
+                <div class="info-card"><div class="info-card-icon">🗺️</div><div class="info-card-title">Por Ruta</div><div class="info-card-desc">Tabla completa de rutas con progreso, tiempos y errores.</div></div>
+                <div class="info-card"><div class="info-card-icon">📋</div><div class="info-card-title">Novedades</div><div class="info-card-desc">Historial de incidencias con filtros por estado y tipo.</div></div>
+                <div class="info-card"><div class="info-card-icon">📊</div><div class="info-card-title">Comparativa</div><div class="info-card-desc">Gráficas comparativas de todos los turnos simultáneamente.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(99,102,241,.1);">📥</div>
+              <div class="acc-info">
+                <div class="acc-title">Exportaciones disponibles</div>
+                <div class="acc-subtitle">Formatos y contenidos de cada descarga</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">📊</div><div class="info-card-title">XLSX Rutas</div><div class="info-card-desc">Resumen + detalle por turno. Columnas: Ruta, Operario, Estado, Progreso, Tiempos, Errores.</div></div>
+                <div class="info-card"><div class="info-card-icon">👷</div><div class="info-card-title">XLSX Operarios</div><div class="info-card-desc">Ranking con medallas 🥇🥈🥉, eficiencia coloreada y métricas individuales.</div></div>
+                <div class="info-card"><div class="info-card-icon">📋</div><div class="info-card-title">XLSX Novedades</div><div class="info-card-desc">Historial completo de incidencias con estado y notas del admin.</div></div>
+                <div class="info-card"><div class="info-card-icon">📦</div><div class="info-card-title">XLSX Historial Ruta</div><div class="info-card-desc">Escaneos y estado de productos de una ruta específica en 2 hojas.</div></div>
+                <div class="info-card"><div class="info-card-icon">🎯</div><div class="info-card-title">XLSX Dashboard</div><div class="info-card-desc">Reporte ejecutivo completo: KPIs + Turnos + Ranking + Novedades.</div></div>
+                <div class="info-card"><div class="info-card-icon">📄</div><div class="info-card-title">PDF Dashboard</div><div class="info-card-desc">Reporte PDF ejecutivo en formato apaisado, listo para imprimir o compartir.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN ADMIN: AUDITORÍA
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-ad-auditoria" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">🔍 Bitácora de Auditoría</h1>
+        </div>
+        <div class="man-tip man-info" style="margin-top:16px;">
+          <span class="man-tip-icon">🔍</span>
+          <div>La bitácora registra <strong>todas las acciones</strong> del sistema: logins, creación de rutas, escaneos finalizados, cambios de usuarios, novedades y más.</div>
+        </div>
+        <div class="accordion" style="margin-top:16px;">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:rgba(30,23,42,.08);">📋</div>
+              <div class="acc-info">
+                <div class="acc-title">Campos de la bitácora</div>
+                <div class="acc-subtitle">Información registrada en cada entrada</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="info-cards">
+                <div class="info-card"><div class="info-card-icon">🆔</div><div class="info-card-title">ID Único</div><div class="info-card-desc">Identificador de 8 caracteres alfanuméricos para cada entrada.</div></div>
+                <div class="info-card"><div class="info-card-icon">📅</div><div class="info-card-title">Fecha y Hora</div><div class="info-card-desc">Timestamp preciso de cuando ocurrió la acción.</div></div>
+                <div class="info-card"><div class="info-card-icon">👤</div><div class="info-card-title">Usuario y Rol</div><div class="info-card-desc">Quién realizó la acción y su rol en el sistema.</div></div>
+                <div class="info-card"><div class="info-card-icon">⚡</div><div class="info-card-title">Acción</div><div class="info-card-desc">LOGIN, CREAR_RUTA, ELIMINAR_USUARIO, RUTA_FINALIZADA, etc.</div></div>
+                <div class="info-card"><div class="info-card-icon">📝</div><div class="info-card-title">Detalle</div><div class="info-card-desc">Descripción ampliada de la operación realizada.</div></div>
+                <div class="info-card"><div class="info-card-icon">🌐</div><div class="info-card-title">IP</div><div class="info-card-desc">Dirección IP desde donde se realizó la acción.</div></div>
+              </div>
+              <div class="info-cards" style="margin-top:12px;">
+                <div class="info-card"><div class="info-card-icon" style="color:var(--info-500);">ℹ️</div><div class="info-card-title">Nivel: Info</div><div class="info-card-desc">Operaciones normales: login exitoso, crear ruta, escaneo.</div></div>
+                <div class="info-card"><div class="info-card-icon" style="color:var(--accent-500);">⚠️</div><div class="info-card-title">Nivel: Warning</div><div class="info-card-desc">Acciones importantes: resetear ruta, eliminar recurso, login fallido.</div></div>
+                <div class="info-card"><div class="info-card-icon" style="color:var(--danger-500);">❌</div><div class="info-card-title">Nivel: Error</div><div class="info-card-desc">Errores del sistema que requieren atención.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN: ATAJOS DE TECLADO
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-atajos" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">⌨️ Atajos de Teclado</h1>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header"><span class="card-title">⌨️ Atajos en la vista de operario</span></div>
+          <div class="shortcut-row"><span>Enfocar el escáner de cubetas</span><span class="kbd">F2</span></div>
+          <div class="shortcut-row"><span>Confirmar escaneo (desde el campo de código)</span><span class="kbd">Enter</span></div>
+          <div class="shortcut-row"><span>Cerrar modal de novedad</span><span class="kbd">Esc</span></div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <div class="card-header"><span class="card-title">⌨️ Atajos generales</span></div>
+          <div class="shortcut-row"><span>Cerrar cualquier modal abierto</span><span class="kbd">Esc</span></div>
+        </div>
+        <div class="man-tip" style="margin-top:16px;">
+          <span class="man-tip-icon">💡</span>
+          <div>El atajo <span class="kbd">F2</span> es especialmente útil en operaciones de bodega con lector de código de barras, cuando el foco del cursor cambia accidentalmente.</div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN: GLOSARIO
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-glosario" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">📚 Glosario de Términos</h1>
+        </div>
+        <div class="accordion" style="margin-top:16px;">
+          {% set terminos = [
+            ("SELL-ID", "💼", "Identificador único generado automáticamente para cada sellada registrada. Formato: SELL-XXXX (ej: SELL-0042)."),
+            ("Cubeta", "📦", "Unidad física de empaque que contiene producto(s). Cada cubeta tiene un código único de barras que se escanea."),
+            ("Ruta", "🗺️", "Conjunto de productos asignados a un operario para entregar a una droguería específica."),
+            ("Sellada", "✅", "Registro de una cubeta escaneada y procesada exitosamente en una ruta."),
+            ("Planilla", "📄", "Número de planilla logística asociado a cada ruta de distribución."),
+            ("Novedad", "⚠️", "Incidencia reportada por el operario: cubeta no encontrada, producto dañado, faltante u otro problema."),
+            ("Turno", "⏱️", "Grupo de operarios que trabajan en el mismo período. El sistema tiene 3 turnos: Henry, Germán y Jhonny."),
+            ("Eficiencia %", "🎯", "Indicador calculado como (1 - errores/escaneos) × 100. Mide la precisión en el escaneo."),
+            ("Cumplimiento %", "✅", "Porcentaje de selladas registradas vs total esperado. Mide el avance de la ruta."),
+            ("Ruta Masiva", "⚡", "Ruta con muchos productos donde se usa una vista de tabla compacta en lugar de la lista expandida."),
+            ("KPI", "📊", "Key Performance Indicator. Indicador clave de desempeño para medir el rendimiento operativo."),
+            ("Bitácora", "🔍", "Registro de auditoría que almacena todas las acciones realizadas en el sistema con usuario, fecha y hora."),
+          ] %}
+          {% for termino, icono, definicion in terminos %}
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-wrap" style="background:var(--bg-2);font-size:1.3rem;">{{ icono }}</div>
+              <div class="acc-info">
+                <div class="acc-title">{{ termino }}</div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="acc-body">
+              <p style="font-size:.82rem;color:var(--text-3);line-height:1.65;">{{ definicion }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN: FAQ
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-faq" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">❓ Preguntas Frecuentes</h1>
+        </div>
+        <div style="margin-top:16px;">
+          {% set faqs = [
+            ("¿Puedo escanear una misma cubeta dos veces?",
+             "No. El sistema detecta cubetas duplicadas y las registra como error. Si ves el mensaje 'Cubeta Duplicada', no re-escanees. Verifica el historial para confirmar que ya fue registrada."),
+            ("¿Qué hago si el código de barras no escanea correctamente?",
+             "Limpia el código de barras. Si persiste, escribe el código manualmente en el campo del escáner. Asegúrate de que el código no tenga caracteres especiales."),
+            ("¿La ruta se puede reabrir después de finalizar?",
+             "Solo el administrador puede resetear una ruta finalizada. Contacta al admin con la justificación para que proceda al reseteo desde el panel de administración."),
+            ("¿Cómo sé si mi novedad fue atendida?",
+             "El administrador actualiza el estado de la novedad a 'Aprobada' o 'Rechazada' con una nota explicativa. Puedes ver el estado en el módulo de reportes (sección Novedades)."),
+            ("¿Qué pasa si cierro la ventana mientras escaneo?",
+             "No hay problema. Los datos se guardan en tiempo real con cada escaneo. Al volver a abrir la ruta, verás todos los escaneos registrados y podrás continuar."),
+            ("¿Puedo acceder desde el celular?",
+             "Sí. El sistema es responsivo y funciona en dispositivos móviles. Recomendamos modo horizontal para una mejor experiencia en pantallas pequeñas."),
+            ("¿Con qué frecuencia se actualiza el dashboard?",
+             "Automáticamente cada 30 segundos. También puedes presionar el botón '🔄 Actualizar' para una actualización inmediata."),
+            ("¿Los reportes XLSX son compatibles con Google Sheets?",
+             "Sí, los archivos .xlsx se pueden abrir en Google Sheets, LibreOffice Calc y Microsoft Excel. Sin embargo, algunas funcionalidades de formato avanzado solo se visualizan correctamente en Excel."),
+          ] %}
+          {% for pregunta, respuesta in faqs %}
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              <span>{{ pregunta }}</span>
+              <span class="faq-chevron">▼</span>
+            </div>
+            <div class="faq-a">{{ respuesta }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           SECCIÓN: SOPORTE
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="sec-soporte" class="man-section">
+        <div class="page-header-left">
+          <h1 style="font-family:var(--display);font-size:1.6rem;">💬 Soporte Técnico</h1>
+        </div>
+
+        <div class="layout-two" style="margin-top:16px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">📞 Contacto</span></div>
+            <div class="info-cards" style="grid-template-columns:1fr;">
+              <div class="info-card"><div class="info-card-icon">👨‍💻</div><div class="info-card-title">Nelson Lopez — Desarrollador</div><div class="info-card-desc">Ingeniero de Sistemas<br>Bogotá, Colombia</div></div>
+              <div class="info-card"><div class="info-card-icon">🏢</div><div class="info-card-title">Coopidrogas</div><div class="info-card-desc">Cooperativa Nacional de Droguistas Detallistas<br>Cota, Cundinamarca</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">🔧 Problemas comunes y soluciones</span></div>
+            <div class="steps">
+              <div class="step">
+                <div class="step-num" style="background:var(--brand-500);">1</div>
+                <div class="step-line"></div>
+                <div class="step-content">
+                  <div class="step-title">Sistema lento o sin respuesta</div>
+                  <div class="step-desc">Recarga la página (Ctrl+R). Si persiste, cierra sesión y vuelve a entrar.</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num" style="background:var(--brand-500);">2</div>
+                <div class="step-line"></div>
+                <div class="step-content">
+                  <div class="step-title">Error "No se pudo contactar el servidor"</div>
+                  <div class="step-desc">Verifica tu conexión a internet. Si la conexión está OK, notifica al administrador del servidor.</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num" style="background:var(--brand-500);">3</div>
+                <div class="step-content">
+                  <div class="step-title">La exportación no descarga</div>
+                  <div class="step-desc">Verifica que el navegador permita descargas del sitio. Desactiva bloqueadores de pop-ups para esta URL.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header"><span class="card-title">📋 Información del sistema</span></div>
+          <div class="layout-three">
+            <div><span class="badge badge-blue">v2.0.0</span> Versión actual</div>
+            <div><span class="badge badge-green">✅ Producción</span> Entorno</div>
+            <div><span class="badge badge-orange">Mayo 2026</span> Última actualización</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /man-content -->
+  </div><!-- /man-layout -->
+
+</div><!-- /page-content -->
+{{ footer() }}
+</div><!-- /main-wrap -->
+
+<script>
+/* ── TEMA */
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('coop_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+(function() { if (localStorage.getItem('coop_theme') === 'dark') document.body.classList.add('dark'); })();
+
+/* ── NAVEGACIÓN ENTRE SECCIONES */
+function mostrarSeccion(id, btn) {
+  document.querySelectorAll('.man-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.man-index-link').forEach(b => b.classList.remove('active'));
+
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  // Scroll al inicio del contenido
+  document.querySelector('.man-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── ACORDEÓN */
+function toggleAcc(header) {
+  const item = header.closest('.acc-item');
+  const isOpen = item.classList.contains('open');
+  // Cierra todos del mismo acordeón
+  header.closest('.accordion')?.querySelectorAll('.acc-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+/* ── FAQ */
+function toggleFaq(qEl) {
+  const item = qEl.closest('.faq-item');
+  item.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1963 @@
+{% from 'footer.html' import footer %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Ruta {{ ruta_id }} — Puestos — Coopidrogas</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   RUTA CON PUESTOS DE DESCARGA — Layout tablet optimizado v2.0
+═══════════════════════════════════════════════════════════════ */
+* { -webkit-tap-highlight-color: rgba(99,102,241,.15); }
+
+/* ── Shell principal ─────────────────────────────────────────── */
+.rp-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Topbar ──────────────────────────────────────────────────── */
+.rp-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  height: 56px;
+  background: var(--sidebar-bg);
+  border-bottom: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+  z-index: 200;
+}
+.rp-topbar-brand {
+  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+}
+.rp-brand-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent-500), var(--accent-600));
+  border-radius: var(--r);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .9rem; flex-shrink: 0;
+  box-shadow: var(--sh-accent);
+}
+.rp-brand-name {
+  font-family: var(--display);
+  font-size: .82rem; font-weight: 700;
+  color: #fff; letter-spacing: .06em;
+  white-space: nowrap;
+}
+.rp-topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+/* ── Barra progreso global ───────────────────────────────────── */
+.rp-progress-bar {
+  height: 4px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.rp-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-500), var(--brand-400));
+  transition: width .6s cubic-bezier(.4,0,.2,1);
+}
+.rp-progress-fill.completa {
+  background: linear-gradient(90deg, var(--success-600), var(--success-400));
+}
+
+/* ── Cuerpo ──────────────────────────────────────────────────── */
+.rp-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR PUESTOS
+═══════════════════════════════════════════════════════════════ */
+.rp-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--tx-md);
+}
+.rp-sidebar-header {
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+.rp-sidebar-title {
+  font-size: .6rem; font-weight: 700;
+  color: var(--sidebar-text);
+  text-transform: uppercase; letter-spacing: .1em;
+  margin-bottom: 3px;
+}
+.rp-ruta-info {
+  font-size: .75rem; color: var(--sidebar-text-2); font-weight: 600;
+}
+.rp-ruta-sub {
+  font-size: .63rem; color: var(--sidebar-text); margin-top: 1px;
+}
+.rp-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+/* ── Item puesto sidebar ─────────────────────────────────────── */
+.puesto-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 1px 6px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all var(--tx);
+  border: none;
+  background: transparent;
+  width: calc(100% - 12px);
+  text-align: left;
+  font-family: var(--font);
+  min-height: 40px;
+}
+.puesto-item:hover { background: var(--sidebar-hover); }
+.puesto-item.activo {
+  background: rgba(99,102,241,.18);
+  border-left: 3px solid var(--brand-400);
+  padding-left: 7px;
+}
+.puesto-item.completado {
+  background: rgba(16,185,129,.08);
+  border-left: 3px solid var(--success-500);
+  padding-left: 7px;
+}
+.puesto-numero {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: .72rem;
+  color: var(--sidebar-text-2);
+  flex-shrink: 0;
+  transition: all var(--tx);
+}
+.puesto-item.activo .puesto-numero {
+  background: var(--brand-400); color: #fff;
+}
+.puesto-item.completado .puesto-numero {
+  background: var(--success-500); color: #fff;
+}
+.puesto-info { flex: 1; min-width: 0; }
+.puesto-nombre {
+  font-size: .72rem; font-weight: 600;
+  color: var(--sidebar-text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.puesto-item.activo .puesto-nombre { color: #fff; }
+.puesto-meta {
+  font-size: .59rem; color: var(--sidebar-text);
+  display: flex; align-items: center; gap: 4px; margin-top: 1px;
+}
+.puesto-mini-bar {
+  height: 3px;
+  background: rgba(255,255,255,.1);
+  border-radius: var(--r-full);
+  margin-top: 4px; overflow: hidden;
+}
+.puesto-mini-fill {
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--success-500);
+  transition: width .4s ease;
+}
+.puesto-item.activo .puesto-mini-fill { background: var(--brand-400); }
+
+/* ── Sidebar footer stats ────────────────────────────────────── */
+.rp-sidebar-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+.rp-global-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+}
+.rp-gs-item {
+  background: rgba(255,255,255,.05);
+  border-radius: var(--r-sm);
+  padding: 5px 7px; text-align: center;
+}
+.rp-gs-val {
+  font-family: var(--display);
+  font-size: 1rem; color: #fff; line-height: 1; font-weight: 700;
+}
+.rp-gs-lbl {
+  font-size: .54rem; color: var(--sidebar-text);
+  text-transform: uppercase; letter-spacing: .07em; margin-top: 1px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTENIDO PRINCIPAL
+═══════════════════════════════════════════════════════════════ */
+.rp-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* ── Header puesto activo ────────────────────────────────────── */
+.rp-puesto-header {
+  padding: 10px 14px 8px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.rp-ph-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px; gap: 8px;
+}
+.rp-ph-nav { display: flex; gap: 4px; }
+.rp-nav-btn {
+  width: 34px; height: 34px;
+  border: 1.5px solid var(--border-2);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-4); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .85rem; transition: all var(--tx);
+  font-family: var(--font);
+}
+.rp-nav-btn:hover { background: var(--bg-hover); color: var(--text); }
+.rp-nav-btn:disabled { opacity: .3; cursor: not-allowed; }
+.rp-puesto-title {
+  font-family: var(--display);
+  font-size: 1rem; letter-spacing: .04em;
+  color: var(--text); flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rp-puesto-id {
+  font-size: .63rem; color: var(--text-4);
+  font-family: var(--mono); margin-bottom: 2px;
+}
+.rp-ph-meta {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.rp-meta-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--r-full); padding: 2px 8px;
+  font-size: .66rem; color: var(--text-3); font-weight: 500;
+}
+
+/* ── Barra progreso del puesto ───────────────────────────────── */
+.rp-pp-labels {
+  display: flex; justify-content: space-between;
+  font-size: .67rem; color: var(--text-3); margin-bottom: 3px;
+}
+.rp-pp-pct { font-family: var(--mono); font-weight: 700; color: var(--brand-500); }
+.rp-pp-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+.rp-pp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-500), var(--brand-400));
+  border-radius: var(--r-full);
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+.rp-pp-fill.completa { background: linear-gradient(90deg, var(--success-600), var(--success-400)); }
+.rp-pp-fill.parcial  { background: linear-gradient(90deg, var(--accent-600), var(--accent-400)); }
+
+/* ══════════════════════════════════════════════════════════════
+   TABS — Unificados al estilo v2.0 (igual que ruta.html)
+══════════════════════════════════════════════════════════════ */
+.rp-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 4px;
+  margin: 8px 14px 0;
+  flex-wrap: nowrap;
+  box-shadow: var(--sh-xs);
+  flex-shrink: 0;
+}
+.rp-tab-btn {
+  padding: 7px 14px;
+  border-radius: var(--r-sm);
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--tx);
+  white-space: nowrap;
+  min-height: 34px;
+  position: relative;
+}
+.rp-tab-btn:hover  { color: var(--text); background: var(--bg-hover); }
+.rp-tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: var(--sh-brand);
+}
+/* Badge de notificación dentro del tab */
+.rp-tab-badge {
+  background: var(--danger-600);
+  color: #fff;
+  font-size: .58rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--r-full);
+  min-width: 18px;
+  text-align: center;
+  border: 2px solid var(--bg-card);
+}
+.rp-tab-btn.active .rp-tab-badge {
+  background: rgba(255,255,255,.25);
+  border-color: transparent;
+}
+.rp-tab-badge.ok  { background: var(--success-500); }
+.rp-tab-btn.active .rp-tab-badge.ok { background: rgba(255,255,255,.3); }
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLL AREA Y CONTENIDO
+═══════════════════════════════════════════════════════════════ */
+.rp-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 14px;
+}
+
+/* ── Stats grid del puesto ───────────────────────────────────── */
+.pedido-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.pedido-stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 12px 10px;
+  text-align: center;
+  box-shadow: var(--sh-xs);
+  position: relative; overflow: hidden;
+}
+.pedido-stat::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: currentColor; opacity: .6;
+}
+.pedido-stat.accent  { color: var(--accent-500); }
+.pedido-stat.success { color: var(--success-500); }
+.pedido-stat.info    { color: var(--info-500); }
+.pedido-stat.danger  { color: var(--danger-500); }
+.pedido-stat-val {
+  font-family: var(--display);
+  font-size: 1.7rem; line-height: 1; font-weight: 700;
+}
+.pedido-stat-lbl {
+  font-size: .6rem; color: var(--text-4);
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; margin-top: 3px;
+}
+
+/* ── Banner puesto completado ────────────────────────────────── */
+.puesto-done-banner {
+  background: linear-gradient(135deg, rgba(16,185,129,.12), rgba(16,185,129,.06));
+  border: 1.5px solid rgba(16,185,129,.3);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+  animation: fade-up .3s ease;
+}
+.pdb-icon { font-size: 1.8rem; flex-shrink: 0; }
+.pdb-info { flex: 1; }
+.pdb-title {
+  font-family: var(--display); font-size: .95rem;
+  color: var(--success-600); letter-spacing: .03em;
+}
+.pdb-sub { font-size: .73rem; color: var(--text-3); margin-top: 2px; }
+.pdb-btn {
+  padding: 8px 14px;
+  background: var(--success-600); color: #fff;
+  border: none; border-radius: var(--r);
+  font-family: var(--font); font-size: .78rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: all var(--tx); flex-shrink: 0;
+}
+.pdb-btn:hover { transform: translateY(-1px); box-shadow: var(--sh-success); }
+
+/* ── Lista productos ─────────────────────────────────────────── */
+.prod-list { display: flex; flex-direction: column; gap: 5px; }
+.prod-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px;
+  transition: all var(--tx);
+  position: relative; overflow: hidden;
+  box-shadow: var(--sh-xs);
+}
+.prod-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+}
+.prod-card.completo  { background: rgba(16,185,129,.04); }
+.prod-card.completo::before  { background: var(--success-500); }
+.prod-card.parcial::before   { background: var(--accent-500); }
+.prod-card.pendiente::before { background: var(--border-2); }
+.prod-card-icon {
+  width: 34px; height: 34px; border-radius: var(--r);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+  background: var(--bg-2);
+}
+.prod-card.completo .prod-card-icon { background: rgba(16,185,129,.12); }
+.prod-card.parcial  .prod-card-icon { background: rgba(245,158,11,.12); }
+.prod-card-info { flex: 1; min-width: 0; }
+.prod-card-name {
+  font-size: .8rem; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.prod-card-sell {
+  font-family: var(--mono); font-size: .61rem;
+  color: var(--violet-500); margin-top: 1px;
+}
+.prod-card-progress {
+  display: flex; align-items: center; gap: 5px; margin-top: 4px;
+}
+.prod-card-pbar {
+  flex: 1; height: 4px;
+  background: var(--border);
+  border-radius: var(--r-full); overflow: hidden;
+}
+.prod-card-pfill {
+  height: 100%; border-radius: var(--r-full);
+  transition: width .4s ease;
+  background: linear-gradient(90deg, var(--brand-500), var(--brand-400));
+}
+.prod-card-pfill.full { background: linear-gradient(90deg, var(--success-600), var(--success-400)); }
+.prod-card-pfill.mid  { background: linear-gradient(90deg, var(--accent-600), var(--accent-400)); }
+.prod-card-pct {
+  font-family: var(--mono); font-size: .63rem;
+  color: var(--text-4); min-width: 30px; text-align: right;
+}
+.prod-card-counter { text-align: right; flex-shrink: 0; }
+.prod-count-num {
+  font-family: var(--display);
+  font-size: 1.3rem; line-height: 1; color: var(--text);
+}
+.prod-count-den {
+  font-size: .6rem; color: var(--text-4);
+  font-family: var(--mono); margin-top: 1px;
+}
+.prod-card.completo .prod-count-num { color: var(--success-600); }
+
+/* ══════════════════════════════════════════════════════════════
+   HISTORIAL — TABLA RESPONSIVA (BUG FIX PRINCIPAL)
+══════════════════════════════════════════════════════════════ */
+
+/* Contenedor tabla historial con scroll propio */
+.hist-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: var(--sh-xs);
+}
+
+/* Tabla de historial — estilos enterprise consistentes con ruta.html */
+.hist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .79rem;
+  min-width: 520px; /* fuerza scroll horizontal en móvil antes de colapsar */
+}
+.hist-table thead th {
+  background: var(--bg-2);
+  color: var(--text-4);
+  font-weight: 700;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--border);
+  font-size: .67rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+body.dark .hist-table thead th { background: var(--bg-2); }
+
+.hist-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background var(--tx);
+  animation: fade-up .16s ease both;
+}
+.hist-table tbody tr:hover { background: var(--bg-hover); }
+.hist-table tbody tr:last-child { border-bottom: none; }
+.hist-table tbody td {
+  padding: 9px 12px;
+  vertical-align: middle;
+}
+
+/* Filas de error con fondo tenue */
+.hist-table tbody tr.hist-error-row {
+  background: rgba(244,63,94,.04);
+}
+.hist-table tbody tr.hist-error-row td {
+  color: var(--danger-600);
+}
+
+/* Celdas específicas */
+.hist-td-sell {
+  font-family: var(--mono);
+  font-size: .66rem;
+}
+.hist-td-hora {
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--text-4);
+  white-space: nowrap;
+}
+.hist-td-cubeta {
+  font-family: var(--mono);
+  font-size: .75rem;
+  color: var(--text-3);
+}
+.hist-td-prod {
+  font-size: .8rem;
+  font-weight: 500;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hist-td-cant {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--accent-600);
+}
+.hist-td-result { text-align: center; }
+
+/* Estado vacío del historial */
+.hist-empty {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--text-3);
+}
+.hist-empty-icon { font-size: 2.4rem; margin-bottom: 8px; opacity: .5; }
+.hist-empty-msg  { font-size: .82rem; font-weight: 600; color: var(--text-3); }
+.hist-empty-sub  { font-size: .72rem; color: var(--text-4); margin-top: 4px; }
+
+/* Barra superior del panel historial: filtro + contador */
+.hist-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.hist-toolbar-left  { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hist-toolbar-right { display: flex; align-items: center; gap: 8px; }
+
+/* Filtro rápido en historial */
+.hist-filter-btn {
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--border-2);
+  background: transparent;
+  color: var(--text-4);
+  font-family: var(--font);
+  font-size: .7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tx);
+}
+.hist-filter-btn:hover  { border-color: var(--brand-400); color: var(--brand-500); }
+.hist-filter-btn.active { background: var(--brand-500); border-color: var(--brand-500); color: #fff; }
+.hist-filter-btn.red.active  { background: var(--danger-500); border-color: var(--danger-500); }
+.hist-filter-btn.green.active { background: var(--success-500); border-color: var(--success-500); }
+
+/* Indicador de carga del historial */
+.hist-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  font-size: .78rem;
+  color: var(--text-4);
+}
+
+/* ── Vista TODOS LOS PUESTOS ─────────────────────────────────── */
+.todos-grid { display: flex; flex-direction: column; gap: 8px; }
+.todos-puesto-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--sh-xs);
+}
+.todos-puesto-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--tx);
+}
+.todos-puesto-header:hover { background: var(--bg-hover); }
+.todos-puesto-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg-2); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: .76rem; color: var(--text-3);
+  flex-shrink: 0;
+}
+.todos-puesto-num.ok   { background: rgba(16,185,129,.1); border-color: var(--success-500); color: var(--success-600); }
+.todos-puesto-num.proc { background: rgba(99,102,241,.1); border-color: var(--brand-400);   color: var(--brand-500); }
+.todos-puesto-info { flex: 1; min-width: 0; }
+.todos-puesto-name { font-size: .82rem; font-weight: 700; color: var(--text); }
+.todos-puesto-meta { font-size: .66rem; color: var(--text-4); margin-top: 1px; }
+.todos-puesto-prog { margin-top: 4px; }
+.todos-puesto-pct {
+  font-family: var(--display); font-size: 1rem;
+  font-weight: 700; flex-shrink: 0;
+}
+.todos-puesto-pct.ok   { color: var(--success-600); }
+.todos-puesto-pct.proc { color: var(--brand-500); }
+.todos-puesto-pct.pend { color: var(--text-5); }
+.todos-puesto-prods { padding: 6px 12px 8px; }
+.todos-mini-prod {
+  display: flex; align-items: center; gap: 7px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .75rem;
+}
+.todos-mini-prod:last-child { border-bottom: none; }
+.todos-mini-name { flex: 1; color: var(--text-2); font-weight: 500; }
+.todos-mini-count {
+  font-family: var(--mono); font-size: .73rem;
+  color: var(--text-3); min-width: 48px; text-align: right;
+}
+.todos-mini-bar { flex: 1; max-width: 72px; }
+.todos-mini-pbar {
+  height: 4px; background: var(--border);
+  border-radius: var(--r-full); overflow: hidden;
+}
+.todos-mini-pfill {
+  height: 100%; border-radius: var(--r-full);
+  background: var(--brand-500);
+  transition: width .4s ease;
+}
+.todos-mini-pfill.full { background: var(--success-500); }
+
+/* ── Escáner panel ───────────────────────────────────────────── */
+.rp-scanner-panel {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  padding: 10px 14px;
+  flex-shrink: 0;
+  box-shadow: 0 -4px 12px rgba(15,23,42,.06);
+}
+.rp-scanner-wrap { display: flex; gap: 7px; align-items: stretch; }
+.rp-scanner-input {
+  font-family: var(--mono); font-size: .95rem;
+  letter-spacing: .06em;
+  background: var(--bg-input);
+  border: 2px solid var(--accent-500);
+  border-radius: var(--r);
+  padding: 11px 12px;
+  color: var(--text); flex: 1;
+  box-shadow: 0 0 0 4px rgba(245,158,11,.06);
+  transition: box-shadow var(--tx-md), border-color var(--tx-md);
+  min-width: 0;
+}
+.rp-scanner-input:focus {
+  box-shadow: 0 0 0 4px rgba(245,158,11,.15);
+  outline: none; border-color: var(--accent-600);
+}
+.rp-scan-btn {
+  padding: 11px 18px;
+  background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+  color: #fff; border: none; border-radius: var(--r);
+  font-family: var(--display); font-size: .9rem; letter-spacing: .05em;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: var(--sh-brand);
+  transition: all var(--tx);
+  display: flex; align-items: center; gap: 5px;
+}
+.rp-scan-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,.45); }
+.rp-scan-btn:active { transform: scale(.97); }
+.rp-scan-btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+.rp-flash {
+  height: 3px; border-radius: var(--r-full);
+  margin-top: 5px; opacity: 0; transition: opacity .5s;
+}
+.rp-flash-ok  { background: linear-gradient(90deg, var(--success-500), var(--success-400)); }
+.rp-flash-err { background: linear-gradient(90deg, var(--danger-500), var(--danger-400)); }
+
+/* ── Rótulo resultado ────────────────────────────────────────── */
+.rp-rotulo {
+  margin-top: 6px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--success-500);
+  border-radius: var(--r);
+  padding: 8px 10px;
+  display: none;
+  animation: fade-up .2s ease;
+}
+.rp-rotulo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.rp-rotulo-field .lbl {
+  font-size: .58rem; color: var(--text-4);
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; margin-bottom: 1px;
+}
+.rp-rotulo-field .val {
+  font-size: .76rem; font-weight: 600; color: var(--text-2);
+}
+.rp-rotulo-field .val.sell {
+  font-family: var(--mono); color: var(--violet-500); font-size: .72rem;
+}
+
+/* ── Empty state ─────────────────────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 32px 16px; color: var(--text-3);
+}
+.empty-state-icon { font-size: 2.2rem; margin-bottom: 6px; opacity: .5; }
+.empty-state-msg  { font-size: .8rem; font-weight: 600; }
+.empty-state-sub  { font-size: .71rem; margin-top: 4px; color: var(--text-4); }
+
+/* ── Spinner overlay ─────────────────────────────────────────── */
+.rp-spinner-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.04);
+  z-index: 100; display: none;
+  align-items: flex-start; justify-content: flex-end;
+  padding: 65px 14px; pointer-events: none;
+}
+.rp-spinner {
+  width: 26px; height: 26px;
+  border: 3px solid rgba(245,158,11,.2);
+  border-top-color: var(--accent-500);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+/* ── FAB ─────────────────────────────────────────────────────── */
+.rp-fab {
+  position: fixed; bottom: 76px; right: 14px;
+  background: linear-gradient(135deg, var(--danger-600), #c01240);
+  color: #fff; border: none; border-radius: var(--r-full);
+  width: 48px; height: 48px;
+  font-size: 1.25rem;
+  cursor: pointer; box-shadow: 0 4px 16px rgba(225,29,72,.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 500;
+  transition: transform var(--tx-md), box-shadow var(--tx-md);
+}
+.rp-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px rgba(225,29,72,.55);
+}
+
+/* ── Vista masiva: tabla compacta ────────────────────────────── */
+.masiva-table-wrap { overflow-x: auto; border-radius: var(--r); }
+.masiva-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.masiva-table thead th {
+  background: var(--bg-2); color: var(--text-4);
+  font-weight: 700; padding: 8px 10px;
+  text-align: left; white-space: nowrap;
+  border-bottom: 2px solid var(--border);
+  font-size: .64rem; text-transform: uppercase; letter-spacing: .07em;
+}
+.masiva-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background var(--tx);
+}
+.masiva-table tbody tr:hover { background: var(--bg-hover); }
+.masiva-table tbody td { padding: 8px 10px; vertical-align: middle; }
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 680px) {
+  .rp-sidebar { width: 52px; }
+  .puesto-info, .puesto-meta, .puesto-mini-bar,
+  .rp-sidebar-header, .rp-sidebar-footer { display: none; }
+  .puesto-numero { width: 32px; height: 32px; font-size: .78rem; }
+  .pedido-grid { grid-template-columns: repeat(2,1fr); }
+  .rp-rotulo-grid { grid-template-columns: repeat(2,1fr); }
+  .hist-toolbar { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 480px) {
+  .rp-puesto-title { font-size: .85rem; }
+  .rp-ph-meta { display: none; }
+  .pedido-grid { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .rp-tabs { margin: 6px 10px 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- SPINNER -->
+<div id="rp-spinner" class="rp-spinner-overlay">
+  <div class="rp-spinner"></div>
+</div>
+
+<div class="rp-shell">
+
+  <!-- ── TOPBAR ──────────────────────────────────────────────── -->
+  <header class="rp-topbar">
+    <div class="rp-topbar-brand">
+      <div class="rp-brand-icon">💊</div>
+      <div>
+        <div class="rp-brand-name">COOPIDROGAS</div>
+      </div>
+      <span class="badge badge-orange" style="font-size:.62rem;margin-left:4px;">{{ ruta_id }}</span>
+      {% if ruta_actual.get('es_masiva') %}
+      <span class="masiva-chip" style="font-size:.62rem;margin-left:2px;">⚡ Masiva</span>
+      {% endif %}
+      <span class="badge estado-{{ stats.estado }}" id="badge-estado-top" style="font-size:.62rem;margin-left:2px;">
+        <span class="dot-estado dot-{{ stats.estado }}"></span>
+        <span id="lbl-estado-top">
+          {%- if stats.estado=='pendiente' %}Pendiente
+          {%- elif stats.estado=='en_proceso' %}En proceso
+          {%- else %}Finalizada{%- endif %}
+        </span>
+      </span>
+    </div>
+    <div class="rp-topbar-actions">
+      {% if rol=='admin' %}
+      <a href="/admin"     class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.15);font-size:.7rem;">⚙️ Admin</a>
+      <a href="/dashboard" class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.15);font-size:.7rem;">📊</a>
+      {% endif %}
+      {% if turno_id %}
+      <span class="turno-chip turno-{{ turno_id }}" style="font-size:.6rem;">{{ turno_info.get('nombre', turno_id) }}</span>
+      {% endif %}
+      <button class="dark-toggle" onclick="toggleDark()" title="Tema"></button>
+      <a href="/logout" class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.12);font-size:.7rem;">⏻ Salir</a>
+    </div>
+  </header>
+
+  <!-- ── BARRA PROGRESO GLOBAL ─────────────────────────────── -->
+  <div class="rp-progress-bar">
+    <div class="rp-progress-fill {% if stats.porcentaje >= 100 %}completa{% endif %}"
+         id="global-progress-fill"
+         style="width:{{ stats.porcentaje }}%;"></div>
+  </div>
+
+  <!-- ── CUERPO ─────────────────────────────────────────────── -->
+  <div class="rp-body">
+
+    <!-- ══ SIDEBAR: LISTA DE PUESTOS ══════════════════════════ -->
+    <aside class="rp-sidebar">
+      <div class="rp-sidebar-header">
+        <div class="rp-sidebar-title">Puestos de Descarga</div>
+        <div class="rp-ruta-info">{{ ruta_actual.get('ciudad','Bogotá') }}</div>
+        <div class="rp-ruta-sub">Planilla {{ ruta_actual.get('planilla','–') }}</div>
+      </div>
+
+      <div class="rp-sidebar-scroll">
+        <!-- Botón "Todos" -->
+        <button class="puesto-item" id="btn-todos" onclick="mostrarTodos()">
+          <div class="puesto-numero">📋</div>
+          <div class="puesto-info">
+            <div class="puesto-nombre">Todos los puestos</div>
+            <div class="puesto-meta">
+              <span>{{ puestos|length }} puestos</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Items de cada puesto -->
+        {% for p in puestos %}
+        {% set pp = p.porcentaje if p.porcentaje is defined else 0 %}
+        {% set p_cls = 'completado' if p.estado=='finalizada' else '' %}
+        <button class="puesto-item {{ p_cls }}"
+                id="sidebar-puesto-{{ loop.index0 }}"
+                onclick="seleccionarPuesto({{ loop.index0 }})">
+          <div class="puesto-numero">
+            {% if p.estado=='finalizada' %}✅
+            {% else %}{{ p.puesto_id }}{% endif %}
+          </div>
+          <div class="puesto-info">
+            <div class="puesto-nombre">{{ p.drogeria }}</div>
+            <div class="puesto-meta">
+              <span>{{ p.selladas_actual }}/{{ p.selladas_total }}</span>
+              {% if p.estado=='en_proceso' %}<span style="color:var(--brand-400);">●</span>{% endif %}
+            </div>
+            <div class="puesto-mini-bar">
+              <div class="puesto-mini-fill" id="sb-bar-{{ loop.index0 }}"
+                   style="width:{{ pp }}%;"></div>
+            </div>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="rp-sidebar-footer">
+        <div class="rp-global-stats">
+          <div class="rp-gs-item">
+            <div class="rp-gs-val" id="gs-esc">{{ stats.selladas_actual }}</div>
+            <div class="rp-gs-lbl">Scans</div>
+          </div>
+          <div class="rp-gs-item">
+            <div class="rp-gs-val" id="gs-pct">{{ stats.porcentaje }}%</div>
+            <div class="rp-gs-lbl">Avance</div>
+          </div>
+          <div class="rp-gs-item">
+            <div class="rp-gs-val" id="gs-ok">{{ stats.puestos_ok }}</div>
+            <div class="rp-gs-lbl">OK</div>
+          </div>
+          <div class="rp-gs-item">
+            <div class="rp-gs-val" id="gs-err" style="color:var(--danger-400);">{{ stats.errores }}</div>
+            <div class="rp-gs-lbl">Err.</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ══ CONTENIDO PRINCIPAL ════════════════════════════════ -->
+    <main class="rp-main">
+
+      <!-- ── VISTA: TODOS LOS PUESTOS ─────────────────────── -->
+      <div id="vista-todos" style="display:none;flex-direction:column;height:100%;overflow:hidden;">
+        <div style="padding:10px 14px 7px;background:var(--bg-card);border-bottom:1px solid var(--border);flex-shrink:0;">
+          <div style="font-family:var(--display);font-size:1rem;color:var(--text);letter-spacing:.04em;">
+            📋 RESUMEN COMPLETO — {{ ruta_id }}
+          </div>
+          <div style="font-size:.7rem;color:var(--text-4);margin-top:1px;">
+            {{ ruta_actual.get('ciudad','') }} · Planilla {{ ruta_actual.get('planilla','') }}
+            {% if ruta_actual.get('es_masiva') %} · ⚡ Ruta Masiva{% endif %}
+          </div>
+        </div>
+        <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px;">
+
+          <!-- Stats globales -->
+          <div class="pedido-grid" style="margin-bottom:12px;">
+            <div class="pedido-stat accent">
+              <div class="pedido-stat-val" id="tod-esc">{{ stats.selladas_actual }}</div>
+              <div class="pedido-stat-lbl">Escaneos</div>
+            </div>
+            <div class="pedido-stat success">
+              <div class="pedido-stat-val" id="tod-ok">{{ stats.puestos_ok }}</div>
+              <div class="pedido-stat-lbl">Puestos OK</div>
+            </div>
+            <div class="pedido-stat info">
+              <div class="pedido-stat-val" id="tod-pct">{{ stats.porcentaje }}%</div>
+              <div class="pedido-stat-lbl">Avance</div>
+            </div>
+            <div class="pedido-stat danger">
+              <div class="pedido-stat-val" id="tod-err">{{ stats.errores }}</div>
+              <div class="pedido-stat-lbl">Errores</div>
+            </div>
+          </div>
+
+          <!-- Tarjetas resumen de cada puesto -->
+          <div class="todos-grid" id="todos-puestos-grid">
+            {% for p in puestos %}
+            {% set pp = p.porcentaje %}
+            {% set tp_cls = 'ok' if p.estado=='finalizada' else ('proc' if p.estado=='en_proceso' else 'pend') %}
+            <div class="todos-puesto-card" id="tod-card-{{ loop.index0 }}">
+              <div class="todos-puesto-header" onclick="seleccionarPuesto({{ loop.index0 }})">
+                <div class="todos-puesto-num {{ tp_cls }}">
+                  {% if p.estado=='finalizada' %}✅
+                  {% elif p.estado=='en_proceso' %}🔵
+                  {% else %}{{ p.puesto_id }}{% endif %}
+                </div>
+                <div class="todos-puesto-info">
+                  <div class="todos-puesto-name">{{ p.drogeria }}</div>
+                  <div class="todos-puesto-meta">
+                    {{ p.get('direccion','') }} · {{ p.get('ciudad','') }}
+                    {% if p.inicio %} · Inicio {{ p.inicio }}{% endif %}
+                    {% if p.fin %} · Fin {{ p.fin }}{% endif %}
+                    {% if p.duracion %} · ⏱ {{ p.duracion }}{% endif %}
+                  </div>
+                  <div class="todos-puesto-prog" style="margin-top:5px;">
+                    <div class="progress-wrap" style="height:4px;">
+                      <div class="progress-bar {% if pp>=100 %}full{% elif pp>0 %}mid{% endif %}"
+                           id="tod-bar-{{ loop.index0 }}" style="width:{{ pp }}%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="todos-puesto-pct {{ tp_cls }}" id="tod-pct-num-{{ loop.index0 }}">{{ pp }}%</div>
+              </div>
+              <div class="todos-puesto-prods">
+                {% for prod in p.productos %}
+                {% set prod_pct = ((prod.actual/prod.total)*100)|int if prod.total>0 else 0 %}
+                <div class="todos-mini-prod">
+                  <div class="todos-mini-name">{{ prod.nombre }}</div>
+                  <div class="todos-mini-bar">
+                    <div class="todos-mini-pbar">
+                      <div class="todos-mini-pfill {% if prod_pct>=100 %}full{% endif %}"
+                           style="width:{{ prod_pct }}%;"></div>
+                    </div>
+                  </div>
+                  <div class="todos-mini-count">
+                    {% if prod.actual>=prod.total %}
+                      <span style="color:var(--success-600);font-weight:700;">✅ {{ prod.actual }}/{{ prod.total }}</span>
+                    {% else %}
+                      {{ prod.actual }}/{{ prod.total }}
+                    {% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VISTA: PUESTO INDIVIDUAL ─────────────────────── -->
+      <div id="vista-puesto" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+
+        <!-- Header puesto activo -->
+        <div class="rp-puesto-header">
+          <div class="rp-ph-top">
+            <div style="flex:1;min-width:0;">
+              <div class="rp-puesto-id" id="ph-id">{{ puestos[0].puesto_id if puestos else '' }}</div>
+              <div class="rp-puesto-title" id="ph-nombre">{{ puestos[0].drogeria if puestos else '' }}</div>
+            </div>
+            <div class="rp-ph-nav">
+              <button class="rp-nav-btn" id="btn-prev" onclick="navPuesto(-1)" title="Anterior (Alt+←)" disabled>◀</button>
+              <button class="rp-nav-btn" id="btn-next" onclick="navPuesto(+1)" title="Siguiente (Alt+→)">▶</button>
+            </div>
+          </div>
+          <div class="rp-ph-meta" id="ph-meta">
+            {% if puestos %}
+            <span class="rp-meta-chip">📍 {{ puestos[0].get('direccion','–') }}</span>
+            <span class="rp-meta-chip">🌆 {{ puestos[0].get('ciudad','–') }}</span>
+            <span class="rp-meta-chip" id="ph-hora-inicio">🕒 {{ puestos[0].inicio or 'No iniciado' }}</span>
+            <span class="rp-meta-chip badge estado-{{ puestos[0].estado }}" id="ph-estado-badge">
+              {{ puestos[0].estado.replace('_',' ').title() }}
+            </span>
+            {% endif %}
+          </div>
+          <div>
+            <div class="rp-pp-labels">
+              <span id="ph-prog-lbl">Progreso del puesto</span>
+              <span class="rp-pp-pct" id="ph-pct">{{ puestos[0].porcentaje if puestos else 0 }}%</span>
+            </div>
+            <div class="rp-pp-bar">
+              <div class="rp-pp-fill {% if puestos and puestos[0].porcentaje >= 100 %}completa{% endif %}"
+                   id="ph-pbar"
+                   style="width:{{ puestos[0].porcentaje if puestos else 0 }}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════
+             TABS — estilo v2.0 unificado con el resto del sistema
+        ════════════════════════════════════════════════════ -->
+        <div class="rp-tabs" role="tablist">
+          <button class="rp-tab-btn active"
+                  id="tab-btn-pedido"
+                  role="tab" aria-selected="true"
+                  onclick="mostrarTab('pedido')">
+            📦 Pedido
+            <span class="rp-tab-badge ok" id="tab-badge-ok">0</span>
+          </button>
+          <button class="rp-tab-btn"
+                  id="tab-btn-hist"
+                  role="tab" aria-selected="false"
+                  onclick="mostrarTab('hist')">
+            📋 Historial
+            <span class="rp-tab-badge" id="tab-badge-hist" style="display:none;"></span>
+          </button>
+          <button class="rp-tab-btn"
+                  id="tab-btn-resumen"
+                  role="tab" aria-selected="false"
+                  onclick="mostrarTab('resumen')">
+            📊 Resumen
+          </button>
+        </div>
+
+        <!-- ─────────────────────────────────────────────────
+             TAB: PEDIDO
+        ───────────────────────────────────────────────────── -->
+        <div class="rp-scroll-area" id="tab-pedido" role="tabpanel">
+          <!-- Banner completado -->
+          <div id="puesto-done-banner" class="puesto-done-banner" style="display:none;">
+            <div class="pdb-icon">🎯</div>
+            <div class="pdb-info">
+              <div class="pdb-title" id="pdb-title">¡Puesto Completado!</div>
+              <div class="pdb-sub" id="pdb-sub">Todos los productos entregados</div>
+            </div>
+            <button class="pdb-btn" onclick="navPuesto(+1)" id="pdb-next-btn">Siguiente →</button>
+          </div>
+
+          <!-- Stats del puesto -->
+          <div class="pedido-grid" id="ph-stats-grid">
+            {% if puestos %}
+            {% set p0 = puestos[0] %}
+            <div class="pedido-stat accent">
+              <div class="pedido-stat-val" id="ph-s-esc">{{ p0.selladas_actual }}</div>
+              <div class="pedido-stat-lbl">Escaneos</div>
+            </div>
+            <div class="pedido-stat success">
+              <div class="pedido-stat-val" id="ph-s-ok">
+                {{ p0.productos|selectattr('actual','ge',1)|list|length if p0.productos else 0 }}
+              </div>
+              <div class="pedido-stat-lbl">Prods OK</div>
+            </div>
+            <div class="pedido-stat info">
+              <div class="pedido-stat-val" id="ph-s-total">{{ p0.selladas_total }}</div>
+              <div class="pedido-stat-lbl">Total</div>
+            </div>
+            <div class="pedido-stat danger">
+              <div class="pedido-stat-val" id="ph-s-err">{{ p0.errores }}</div>
+              <div class="pedido-stat-lbl">Errores</div>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Lista de productos -->
+          <div class="prod-list" id="prod-list">
+            {% if puestos %}
+            {% for prod in puestos[0].productos %}
+            {% set pp = ((prod.actual/prod.total)*100)|int if prod.total>0 else 0 %}
+            {% set cls = 'completo' if prod.actual>=prod.total else ('parcial' if prod.actual>0 else 'pendiente') %}
+            <div class="prod-card {{ cls }}" id="pc-{{ loop.index0 }}" data-nombre="{{ prod.nombre }}">
+              <div class="prod-card-icon">
+                {% if prod.actual>=prod.total %}✅{% elif prod.actual>0 %}📦{% else %}⬜{% endif %}
+              </div>
+              <div class="prod-card-info">
+                <div class="prod-card-name">{{ prod.nombre }}</div>
+                <div class="prod-card-sell">{{ prod.sell_id }}</div>
+                <div class="prod-card-progress">
+                  <div class="prod-card-pbar">
+                    <div class="prod-card-pfill {% if pp>=100 %}full{% elif pp>0 %}mid{% endif %}"
+                         id="pp-bar-{{ loop.index0 }}" style="width:{{ pp }}%;"></div>
+                  </div>
+                  <span class="prod-card-pct" id="pp-pct-{{ loop.index0 }}">{{ pp }}%</span>
+                </div>
+              </div>
+              <div class="prod-card-counter">
+                <div class="prod-count-num"
+                     id="pp-act-{{ loop.index0 }}"
+                     style="color:{% if prod.actual>=prod.total %}var(--success-600){% else %}var(--text){% endif %}">
+                  {{ prod.actual }}
+                </div>
+                <div class="prod-count-den">de {{ prod.total }}</div>
+              </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────────
+             TAB: HISTORIAL — CORREGIDO con tabla real
+        ───────────────────────────────────────────────────── -->
+        <div class="rp-scroll-area" id="tab-hist" style="display:none;" role="tabpanel">
+
+          <!-- Barra de herramientas: filtros + contador -->
+          <div class="hist-toolbar">
+            <div class="hist-toolbar-left">
+              <button class="hist-filter-btn active" data-hf="todos"  onclick="filtrarHist('todos',  this)">Todos</button>
+              <button class="hist-filter-btn green"  data-hf="ok"     onclick="filtrarHist('ok',     this)">✅ OK</button>
+              <button class="hist-filter-btn red"    data-hf="errores" onclick="filtrarHist('errores',this)">❌ Errores</button>
+            </div>
+            <div class="hist-toolbar-right">
+              <span class="badge badge-gray" id="hist-count-badge">0 registros</span>
+              <button class="btn btn-ghost btn-xs" onclick="recargarHistorial()" title="Recargar historial del servidor">🔄</button>
+            </div>
+          </div>
+
+          <!-- Tabla de historial: igual a ruta.html -->
+          <div class="hist-table-wrap" id="hist-table-container">
+            <table class="hist-table" id="hist-table">
+              <thead>
+                <tr>
+                  <th>SELL-ID</th>
+                  <th>Hora</th>
+                  <th>Cubeta</th>
+                  <th>Producto</th>
+                  <th>Cant.</th>
+                  <th>Resultado</th>
+                </tr>
+              </thead>
+              <tbody id="hist-tbody">
+                <!-- Filas generadas por JS -->
+              </tbody>
+            </table>
+
+            <!-- Estado vacío (visible cuando no hay registros) -->
+            <div id="hist-empty" class="hist-empty" style="display:none;">
+              <div class="hist-empty-icon">📋</div>
+              <div class="hist-empty-msg">Sin escaneos en este puesto</div>
+              <div class="hist-empty-sub">Los registros aparecerán aquí después de escanear</div>
+            </div>
+
+            <!-- Estado de carga -->
+            <div id="hist-loading" class="hist-loading" style="display:none;">
+              <div class="btn-spinner" style="border-color:rgba(99,102,241,.3);border-top-color:var(--brand-500);"></div>
+              <span>Cargando historial…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────────
+             TAB: RESUMEN — nuevo tab v2.0
+        ───────────────────────────────────────────────────── -->
+        <div class="rp-scroll-area" id="tab-resumen" style="display:none;" role="tabpanel">
+          <div id="resumen-puestos-lista">
+            <!-- Generado por JS al activar el tab -->
+          </div>
+        </div>
+
+        <!-- ESCÁNER -->
+        <div class="rp-scanner-panel" id="scanner-panel">
+          <div class="rp-scanner-wrap">
+            <input type="text" id="rp-scanner"
+                   class="rp-scanner-input"
+                   placeholder="Escanea o digita el código…"
+                   autofocus autocomplete="off" autocorrect="off"
+                   autocapitalize="characters" spellcheck="false"
+                   inputmode="text">
+            <button class="rp-scan-btn" id="rp-btn-scan" onclick="escanear()">
+              ⚡ Registrar
+            </button>
+          </div>
+          <div id="rp-flash" class="rp-flash"></div>
+          <div id="rp-rotulo" class="rp-rotulo">
+            <div class="rp-rotulo-grid" id="rp-rotulo-grid"></div>
+          </div>
+        </div>
+
+      </div><!-- /vista-puesto -->
+    </main>
+  </div><!-- /rp-body -->
+</div><!-- /rp-shell -->
+
+<!-- ── MODAL NOVEDAD ───────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-nov">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">⚠️ Reportar Novedad al Administrador</span>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="field-lbl">Tipo de novedad</label>
+      <select id="tipo-nov">
+        <option value="no_encontrado">Sellada no encontrada</option>
+        <option value="dano">Producto dañado</option>
+        <option value="faltante">Faltante en bodega</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-top:10px;">
+      <label class="field-lbl">Acción sugerida</label>
+      <select id="accion-nov">
+        <option value="esperar">Esperar instrucción del admin</option>
+        <option value="sacar">Sacar del almacén</option>
+        <option value="reemplazar">Reemplazar producto</option>
+        <option value="cancelar">Cancelar ítem</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-top:10px;">
+      <label class="field-lbl">Observación detallada</label>
+      <textarea id="obs-nov" placeholder="Describe el problema con el mayor detalle posible…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-danger btn-lg" onclick="enviarNovedad()">📨 Enviar al Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── FAB ─────────────────────────────────────────────────────── -->
+<button class="rp-fab" onclick="abrirModal()" title="Reportar novedad">⚠️</button>
+
+<!-- ── TOASTS ──────────────────────────────────────────────────── -->
+<div class="toast-container" id="toasts"></div>
+
+<audio id="beep-ok"  src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" preload="auto"></audio>
+<audio id="beep-err" src="https://www.soundjay.com/buttons/sounds/beep-10.mp3" preload="auto"></audio>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ESTADO GLOBAL
+═══════════════════════════════════════════════════════════════ */
+const RUTA_ID   = "{{ ruta_id }}";
+const ES_MASIVA = {{ ruta_actual.get('es_masiva', false) | tojson }};
+/* BUG FIX: PUESTOS incluye historial completo desde Jinja */
+const PUESTOS   = {{ puestos | tojson }};
+
+let puestoIdx    = 0;
+let tabActiva    = 'pedido';
+let vistaActual  = 'puesto';
+let rutaFin      = {{ (ruta_actual.fin is not none) | tojson }};
+let histFiltro   = 'todos'; // filtro activo del historial
+
+/* ── TEMA ─────────────────────────────────────────────────── */
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  localStorage.setItem('coop_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+(function(){ if(localStorage.getItem('coop_theme')==='dark') document.body.classList.add('dark'); })();
+
+/* ═══════════════════════════════════════════════════════════════
+   NAVEGACIÓN
+═══════════════════════════════════════════════════════════════ */
+function mostrarTodos(){
+  vistaActual = 'todos';
+  document.getElementById('vista-todos').style.display  = 'flex';
+  document.getElementById('vista-puesto').style.display = 'none';
+  document.querySelectorAll('.puesto-item').forEach(b => b.classList.remove('activo'));
+  document.getElementById('btn-todos').classList.add('activo');
+}
+
+function seleccionarPuesto(idx){
+  vistaActual = 'puesto';
+  puestoIdx   = idx;
+  document.getElementById('vista-todos').style.display  = 'none';
+  document.getElementById('vista-puesto').style.display = 'flex';
+  renderPuesto(idx);
+  document.querySelectorAll('.puesto-item').forEach(b => b.classList.remove('activo'));
+  const sb = document.getElementById(`sidebar-puesto-${idx}`);
+  if(sb){ sb.classList.add('activo'); sb.scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+  /* Enfocar scanner después de cambio de puesto */
+  setTimeout(() => {
+    const sc = document.getElementById('rp-scanner');
+    if(sc && !sc.disabled) sc.focus();
+  }, 200);
+}
+
+function navPuesto(delta){
+  const next = puestoIdx + delta;
+  if(next < 0 || next >= PUESTOS.length) return;
+  seleccionarPuesto(next);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABS — v2.0 (unificado con ruta.html)
+═══════════════════════════════════════════════════════════════ */
+function mostrarTab(tab){
+  tabActiva = tab;
+  const tabs = ['pedido','hist','resumen'];
+  tabs.forEach(t => {
+    const panel = document.getElementById(`tab-${t}`);
+    const btn   = document.getElementById(`tab-btn-${t}`);
+    const show  = t === tab;
+    if(panel){
+      panel.style.display = show ? 'block' : 'none';
+      if(btn) btn.setAttribute('aria-selected', show ? 'true' : 'false');
+      if(btn) btn.classList.toggle('active', show);
+    }
+  });
+
+  if(tab === 'pedido'){
+    setTimeout(() => {
+      const sc = document.getElementById('rp-scanner');
+      if(sc && !sc.disabled) sc.focus();
+    }, 100);
+  }
+
+  /* Al abrir historial: renderizar con datos actuales del puesto */
+  if(tab === 'hist'){
+    const p = PUESTOS[puestoIdx];
+    renderHistTabla(p ? (p.historial || []) : []);
+  }
+
+  /* Al abrir resumen: generar */
+  if(tab === 'resumen'){
+    renderResumenPuestos();
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER PUESTO
+═══════════════════════════════════════════════════════════════ */
+function renderPuesto(idx){
+  const p = PUESTOS[idx];
+  if(!p) return;
+
+  const pct      = p.porcentaje || 0;
+  const prods    = p.productos  || [];
+  const prods_ok = prods.filter(x => x.actual >= x.total).length;
+
+  /* Header */
+  document.getElementById('ph-id').textContent     = p.puesto_id;
+  document.getElementById('ph-nombre').textContent = p.drogeria;
+  document.getElementById('ph-pct').textContent    = pct + '%';
+
+  const pbar = document.getElementById('ph-pbar');
+  pbar.style.width = pct + '%';
+  pbar.className   = 'rp-pp-fill' + (pct>=100?' completa':pct>=50?' parcial':'');
+
+  /* Meta chips */
+  document.getElementById('ph-meta').innerHTML = `
+    <span class="rp-meta-chip">📍 ${p.direccion || '–'}</span>
+    <span class="rp-meta-chip">🌆 ${p.ciudad || '–'}</span>
+    <span class="rp-meta-chip">🕒 ${p.inicio || 'No iniciado'}</span>
+    <span class="rp-meta-chip badge estado-${p.estado}">${p.estado.replace('_',' ')}</span>
+    ${p.duracion ? `<span class="rp-meta-chip">⏱ ${p.duracion}</span>` : ''}
+  `;
+
+  /* Stats */
+  document.getElementById('ph-s-esc').textContent   = p.selladas_actual || 0;
+  document.getElementById('ph-s-ok').textContent    = prods_ok;
+  document.getElementById('ph-s-total').textContent = p.selladas_total  || 0;
+  document.getElementById('ph-s-err').textContent   = p.errores         || 0;
+
+  /* Badge tab pedido */
+  document.getElementById('tab-badge-ok').textContent = prods_ok;
+
+  /* Lista de productos */
+  renderProdList(prods);
+
+  /*
+   * BUG FIX — HISTORIAL:
+   * Siempre actualizar el historial en memoria con los datos del puesto.
+   * Si el tab hist está abierto: re-renderizar la tabla inmediatamente.
+   * Si está cerrado: los datos quedan listos en PUESTOS[idx].historial
+   * y se renderizan cuando el usuario abre el tab.
+   */
+  const hist = p.historial || [];
+  actualizarBadgeHist(hist);
+  if(tabActiva === 'hist'){
+    renderHistTabla(hist);
+  }
+
+  /* Navegación */
+  document.getElementById('btn-prev').disabled = (idx === 0);
+  document.getElementById('btn-next').disabled = (idx === PUESTOS.length - 1);
+
+  /* Banner completado */
+  const banner = document.getElementById('puesto-done-banner');
+  if(p.estado === 'finalizada'){
+    banner.style.display = 'flex';
+    document.getElementById('pdb-title').textContent =
+      `✅ ${p.drogeria} — Completado`;
+    document.getElementById('pdb-sub').textContent =
+      `${prods.length} productos · ${p.selladas_actual} escaneos` +
+      (p.duracion ? ` · ${p.duracion}` : '');
+    document.getElementById('pdb-next-btn').style.display =
+      idx < PUESTOS.length - 1 ? '' : 'none';
+    document.getElementById('rp-scanner').disabled  = true;
+    document.getElementById('rp-btn-scan').disabled = true;
+  } else {
+    banner.style.display = 'none';
+    document.getElementById('rp-scanner').disabled  = false;
+    document.getElementById('rp-btn-scan').disabled = false;
+  }
+
+  /* Limpiar rótulo al cambiar puesto */
+  document.getElementById('rp-rotulo').style.display = 'none';
+}
+
+/* ── Render lista productos ───────────────────────────────── */
+function renderProdList(productos){
+  const container = document.getElementById('prod-list');
+  if(!productos || !productos.length){
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📦</div>
+      <div class="empty-state-msg">Sin productos en este puesto</div>
+    </div>`;
+    return;
+  }
+  container.innerHTML = productos.map((prod, i) => {
+    const pct       = prod.total > 0 ? Math.round((prod.actual / prod.total) * 100) : 0;
+    const cls       = prod.actual >= prod.total ? 'completo' : prod.actual > 0 ? 'parcial' : 'pendiente';
+    const icon      = prod.actual >= prod.total ? '✅' : prod.actual > 0 ? '📦' : '⬜';
+    const fillCls   = pct >= 100 ? 'full' : pct > 0 ? 'mid' : '';
+    const countClr  = cls === 'completo' ? 'var(--success-600)' : 'var(--text)';
+    return `
+    <div class="prod-card ${cls}" id="pc-${i}" data-nombre="${prod.nombre}">
+      <div class="prod-card-icon">${icon}</div>
+      <div class="prod-card-info">
+        <div class="prod-card-name">${prod.nombre}</div>
+        <div class="prod-card-sell">${prod.sell_id || ''}</div>
+        <div class="prod-card-progress">
+          <div class="prod-card-pbar">
+            <div class="prod-card-pfill ${fillCls}" id="pp-bar-${i}" style="width:${pct}%;"></div>
+          </div>
+          <span class="prod-card-pct" id="pp-pct-${i}">${pct}%</span>
+        </div>
+      </div>
+      <div class="prod-card-counter">
+        <div class="prod-count-num" id="pp-act-${i}" style="color:${countClr}">${prod.actual}</div>
+        <div class="prod-count-den">de ${prod.total}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HISTORIAL — FUNCIONES CORREGIDAS (BUG FIX PRINCIPAL)
+═══════════════════════════════════════════════════════════════ */
+
+/**
+ * Actualiza el badge del tab Historial con el conteo de errores.
+ * Separado de renderHistTabla para poder llamarlo sin abrir el tab.
+ */
+function actualizarBadgeHist(historial){
+  const badge   = document.getElementById('tab-badge-hist');
+  const errores = (historial || []).filter(h => h.error).length;
+  if(errores > 0){
+    badge.textContent   = errores;
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+/**
+ * BUG FIX PRINCIPAL:
+ * Renderiza el historial como TABLA con columnas reales.
+ * Antes era solo una lista de items div sin estructura tabular
+ * y sin scroll horizontal, lo que hacía que pareciera vacío en tablet.
+ */
+function renderHistTabla(historial){
+  const tbody   = document.getElementById('hist-tbody');
+  const empty   = document.getElementById('hist-empty');
+  const loading = document.getElementById('hist-loading');
+  const badge   = document.getElementById('hist-count-badge');
+
+  if(!historial) historial = [];
+
+  /* Aplicar filtro activo */
+  let datos = [...historial].reverse(); // más recientes primero
+  if(histFiltro === 'ok')      datos = datos.filter(h => !h.error);
+  if(histFiltro === 'errores') datos = datos.filter(h =>  h.error);
+
+  /* Ocultar loading */
+  if(loading) loading.style.display = 'none';
+
+  /* Badge de conteo */
+  badge.textContent = `${datos.length} registro${datos.length !== 1 ? 's' : ''}`;
+
+  if(!datos.length){
+    tbody.innerHTML = '';
+    if(empty) empty.style.display = 'block';
+    return;
+  }
+  if(empty) empty.style.display = 'none';
+
+  /* Renderizar filas — máximo 100 para performance */
+  const visibles = datos.slice(0, 100);
+  tbody.innerHTML = visibles.map(h => {
+    const esError = !!h.error;
+    const sellBadge = h.sell_id
+      ? `<span class="sell-id">${h.sell_id}</span>`
+      : `<span style="color:var(--text-4);font-family:var(--mono);font-size:.7rem;">—</span>`;
+    const resultado = esError
+      ? `<span class="badge badge-red" title="${h.mensaje || ''}">❌ ${(h.mensaje || 'Error').slice(0,18)}</span>`
+      : `<span class="badge badge-green">✅ OK</span>`;
+    return `<tr class="${esError ? 'hist-error-row' : ''}">
+      <td class="hist-td-sell">${sellBadge}</td>
+      <td class="hist-td-hora">${h.hora || '–'}</td>
+      <td class="hist-td-cubeta">${h.cubeta || '–'}</td>
+      <td class="hist-td-prod" title="${h.producto || ''}">${h.producto || '–'}</td>
+      <td class="hist-td-cant">${h.cantidad ?? 0}</td>
+      <td class="hist-td-result">${resultado}</td>
+    </tr>`;
+  }).join('');
+
+  /* Nota si hay más registros de los mostrados */
+  if(datos.length > 100){
+    tbody.innerHTML += `<tr>
+      <td colspan="6" style="text-align:center;color:var(--text-4);font-size:.72rem;padding:8px;">
+        … ${datos.length - 100} registros anteriores no mostrados
+      </td>
+    </tr>`;
+  }
+}
+
+/* Filtro rápido de historial */
+function filtrarHist(tipo, btn){
+  histFiltro = tipo;
+  document.querySelectorAll('.hist-filter-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const p = PUESTOS[puestoIdx];
+  renderHistTabla(p ? (p.historial || []) : []);
+}
+
+/**
+ * BUG FIX: Recarga el historial del puesto desde el servidor.
+ * Usa el nuevo endpoint /api/historial/<ruta>/<puesto>.
+ */
+function recargarHistorial(){
+  const p = PUESTOS[puestoIdx];
+  if(!p) return;
+
+  const loading = document.getElementById('hist-loading');
+  const empty   = document.getElementById('hist-empty');
+  const tbody   = document.getElementById('hist-tbody');
+
+  if(loading){ loading.style.display = 'flex'; }
+  if(empty)  { empty.style.display   = 'none'; }
+  tbody.innerHTML = '';
+
+  fetch(`/api/historial/${RUTA_ID}/${p.puesto_id}`)
+    .then(r => r.json())
+    .then(data => {
+      if(data.ok && data.historial){
+        /* Actualizar historial en memoria */
+        PUESTOS[puestoIdx].historial = data.historial;
+        renderHistTabla(data.historial);
+        actualizarBadgeHist(data.historial);
+        toast('Historial actualizado', `${data.historial.length} registros cargados`, 'info');
+      } else {
+        if(loading) loading.style.display = 'none';
+        toast('Error al recargar', 'No se pudo obtener el historial', 'error');
+      }
+    })
+    .catch(() => {
+      if(loading) loading.style.display = 'none';
+      toast('Error de conexión', 'Revisa tu conexión e intenta nuevamente', 'error');
+    });
+}
+
+/* ── Render tab Resumen ───────────────────────────────────── */
+function renderResumenPuestos(){
+  const container = document.getElementById('resumen-puestos-lista');
+  if(!container) return;
+
+  const filas = PUESTOS.map((p, i) => {
+    const pct = p.porcentaje || 0;
+    const cls = p.estado === 'finalizada' ? 'ok' : p.estado === 'en_proceso' ? 'proc' : 'pend';
+    const icon = p.estado === 'finalizada' ? '✅' : p.estado === 'en_proceso' ? '🔵' : '⏳';
+    const clrPct = pct >= 100 ? 'var(--success-600)' : pct > 0 ? 'var(--accent-600)' : 'var(--text-5)';
+    return `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;
+                border-bottom:1px solid var(--border);transition:background var(--tx);cursor:pointer;"
+         onclick="seleccionarPuesto(${i})"
+         onmouseover="this.style.background='var(--bg-hover)'"
+         onmouseout="this.style.background=''">
+      <div style="width:28px;height:28px;border-radius:50%;background:var(--bg-2);
+                  border:2px solid var(--border);display:flex;align-items:center;
+                  justify-content:center;font-size:.8rem;flex-shrink:0;">${icon}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:.82rem;font-weight:700;color:var(--text);
+                    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.drogeria}</div>
+        <div style="font-size:.67rem;color:var(--text-4);margin-top:2px;">
+          ${p.puesto_id} · ${p.selladas_actual}/${p.selladas_total} selladas
+          ${p.errores > 0 ? `· <span style="color:var(--danger-500);">${p.errores} err.</span>` : ''}
+          ${p.duracion ? `· ⏱ ${p.duracion}` : ''}
+        </div>
+        <div style="margin-top:5px;">
+          <div class="progress-wrap" style="height:4px;">
+            <div class="progress-bar ${pct>=100?'full':pct>0?'mid':''}" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-family:var(--display);font-size:1rem;font-weight:700;
+                  color:${clrPct};flex-shrink:0;min-width:38px;text-align:right;">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div style="background:var(--bg-card);border:1px solid var(--border);
+                border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-xs);">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border);
+                  display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:.84rem;font-weight:700;color:var(--text);">
+          📊 Estado de los ${PUESTOS.length} puestos
+        </span>
+        <span class="badge badge-gray">${PUESTOS.filter(p=>p.estado==='finalizada').length} completados</span>
+      </div>
+      ${filas}
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ESCANEO
+═══════════════════════════════════════════════════════════════ */
+function escanear(){
+  const p = PUESTOS[puestoIdx];
+  if(!p) return;
+
+  if(p.estado === 'finalizada'){
+    toast('Puesto completado 🏁', 'Este puesto ya fue finalizado', 'info');
+    return;
+  }
+  if(rutaFin){
+    toast('Ruta finalizada ✅', 'Todos los puestos fueron completados', 'info');
+    return;
+  }
+
+  const input  = document.getElementById('rp-scanner');
+  const codigo = input.value.trim();
+  if(!codigo){
+    toast('Código vacío', 'Ingresa o escanea un código', 'warning');
+    input.focus(); return;
+  }
+
+  const btn    = document.getElementById('rp-btn-scan');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner"></span>';
+  document.getElementById('rp-spinner').style.display = 'flex';
+  input.value = '';
+
+  fetch('/scan', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `codigo=${encodeURIComponent(codigo)}&ruta_id=${encodeURIComponent(RUTA_ID)}&puesto_id=${encodeURIComponent(p.puesto_id)}`,
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.disabled  = false;
+    btn.innerHTML = '⚡ Registrar';
+    document.getElementById('rp-spinner').style.display = 'none';
+    input.focus();
+    handleScan(data);
+  })
+  .catch(() => {
+    btn.disabled  = false;
+    btn.innerHTML = '⚡ Registrar';
+    document.getElementById('rp-spinner').style.display = 'none';
+    input.focus();
+    toast('Error de conexión', 'No se pudo contactar el servidor', 'error');
+  });
+}
+
+function handleScan(data){
+  if(!data.ok){
+    try { document.getElementById('beep-err').play(); } catch(e){}
+    flashResult('err');
+    const tipos = {
+      duplicado:             'warning',
+      codigo_invalido:       'error',
+      ruta_finalizada:       'info',
+      puesto_finalizado:     'info',
+      sin_puesto_activo:     'warning',
+      producto_no_en_puesto: 'warning',
+      ruta_invalida:         'error',
+      codigo_vacio:          'warning',
+    };
+    toast(
+      (data.tipo || 'error').replace(/_/g,' '),
+      data.mensaje,
+      tipos[data.tipo] || 'error'
+    );
+    return;
+  }
+
+  try { document.getElementById('beep-ok').play(); } catch(e){}
+  flashResult('ok');
+
+  /* BUG FIX: Actualizar PUESTOS en memoria con respuesta del servidor */
+  if(data.puestos_resumen && data.puestos_resumen.length){
+    data.puestos_resumen.forEach((ps, i) => {
+      if(!PUESTOS[i]) return;
+      PUESTOS[i].selladas_actual = ps.selladas_actual;
+      PUESTOS[i].selladas_total  = ps.selladas_total;
+      PUESTOS[i].errores         = ps.errores;
+      PUESTOS[i].estado          = ps.estado;
+      PUESTOS[i].inicio          = ps.inicio;
+      PUESTOS[i].fin             = ps.fin;
+      PUESTOS[i].duracion        = ps.duracion;
+      const t = ps.selladas_total || 1;
+      PUESTOS[i].porcentaje = Math.round((ps.selladas_actual / t) * 100);
+    });
+  }
+
+  /* BUG FIX CRÍTICO: actualizar productos E historial del puesto activo */
+  if(data.productos) PUESTOS[puestoIdx].productos = data.productos;
+  if(data.historial) PUESTOS[puestoIdx].historial = data.historial; // ← clave
+
+  /* Toasts */
+  if(data.ya_estaba_completo)
+    toast('Ya estaba completo ⚠️', data.msg_producto, 'warning');
+  else if(data.producto_completado)
+    toast('¡Completado! 🎯', data.msg_producto, 'success');
+  else
+    toast('Registrado ✔', data.msg_producto, 'success');
+
+  /* Rótulo de confirmación */
+  const rotulo = document.getElementById('rp-rotulo');
+  rotulo.style.display = 'block';
+  document.getElementById('rp-rotulo-grid').innerHTML = `
+    <div class="rp-rotulo-field"><div class="lbl">SELL-ID</div><div class="val sell">${data.sell_id || '–'}</div></div>
+    <div class="rp-rotulo-field"><div class="lbl">Producto</div><div class="val">${data.producto}</div></div>
+    <div class="rp-rotulo-field"><div class="lbl">Cantidad</div><div class="val">${data.cantidad}</div></div>
+  `;
+
+  /* Re-render del puesto (incluye historial si tab está abierto) */
+  renderPuesto(puestoIdx);
+
+  /* Actualizar sidebar barras */
+  actualizarSidebar(data.stats_global);
+
+  /* Barra de progreso global */
+  if(data.stats_global){
+    const gPct  = data.stats_global.porcentaje;
+    const gFill = document.getElementById('global-progress-fill');
+    gFill.style.width = gPct + '%';
+    gFill.className   = 'rp-progress-fill' + (gPct >= 100 ? ' completa' : '');
+  }
+
+  if(data.puesto_finalizado){
+    setTimeout(() => toast('🎯 Puesto Completado', `${PUESTOS[puestoIdx]?.drogeria}`, 'success'), 300);
+  }
+  if(data.finalizada_ahora){
+    rutaFin = true;
+    setTimeout(() => toast('🎉 ¡RUTA COMPLETA!', 'Todos los puestos fueron entregados', 'success'), 600);
+  }
+}
+
+/* ── Actualizar sidebar ───────────────────────────────────── */
+function actualizarSidebar(statsGlobal){
+  PUESTOS.forEach((p, i) => {
+    const bar = document.getElementById(`sb-bar-${i}`);
+    if(bar) bar.style.width = (p.porcentaje || 0) + '%';
+
+    const sb = document.getElementById(`sidebar-puesto-${i}`);
+    if(sb){
+      sb.classList.toggle('completado', p.estado === 'finalizada');
+      const num = sb.querySelector('.puesto-numero');
+      if(num){
+        if(p.estado === 'finalizada'){
+          num.textContent         = '✅';
+          num.style.background    = 'var(--success-500)';
+          num.style.color         = '#fff';
+        } else if(p.estado === 'en_proceso'){
+          num.style.background    = 'var(--brand-400)';
+          num.style.color         = '#fff';
+        }
+      }
+      const meta = sb.querySelector('.puesto-meta span');
+      if(meta) meta.textContent = `${p.selladas_actual}/${p.selladas_total}`;
+    }
+  });
+
+  if(statsGlobal){
+    const g    = statsGlobal;
+    const setV = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+    setV('gs-esc', g.selladas_actual);
+    setV('gs-pct', g.porcentaje + '%');
+    setV('gs-ok',  g.puestos_ok);
+    setV('gs-err', g.errores);
+    setV('tod-esc', g.selladas_actual);
+    setV('tod-ok',  g.puestos_ok);
+    setV('tod-pct', g.porcentaje + '%');
+    setV('tod-err', g.errores);
+  }
+}
+
+/* ── Flash resultado ──────────────────────────────────────── */
+function flashResult(type){
+  const el     = document.getElementById('rp-flash');
+  el.className = 'rp-flash rp-flash-' + type;
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 500);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL NOVEDAD
+═══════════════════════════════════════════════════════════════ */
+function abrirModal()  { document.getElementById('modal-nov').classList.add('open'); }
+function cerrarModal() { document.getElementById('modal-nov').classList.remove('open'); }
+
+function enviarNovedad(){
+  const obs = document.getElementById('obs-nov').value.trim();
+  if(!obs){ toast('Campo requerido', 'Escribe la observación', 'warning'); return; }
+  const p = PUESTOS[puestoIdx] || {};
+  fetch('/alerta', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tipo:        document.getElementById('tipo-nov').value,
+      accion:      document.getElementById('accion-nov').value,
+      observacion: obs,
+      ruta_id:     RUTA_ID,
+      puesto_id:   p.puesto_id || '',
+    }),
+  })
+  .then(r => r.json())
+  .then(() => {
+    toast('Novedad Enviada 📨', 'El administrador fue notificado', 'warning');
+    cerrarModal();
+    document.getElementById('obs-nov').value = '';
+  })
+  .catch(() => toast('Error', 'No se pudo enviar', 'error'));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════════ */
+function toast(titulo, msg, type='success'){
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+  t.innerHTML = `
+    <span class="toast-icon">${icons[type]||'ℹ️'}</span>
+    <div class="toast-body">
+      <div class="toast-title">${titulo}</div>
+      ${msg ? `<div class="toast-msg">${msg}</div>` : ''}
+    </div>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TECLADO
+═══════════════════════════════════════════════════════════════ */
+document.getElementById('rp-scanner').addEventListener('keypress', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); escanear(); }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape')                             cerrarModal();
+  if(e.key === 'F2'){ e.preventDefault(); document.getElementById('rp-scanner').focus(); }
+  if(e.altKey && e.key === 'ArrowLeft')              navPuesto(-1);
+  if(e.altKey && e.key === 'ArrowRight')             navPuesto(+1);
+  if(e.key === '1' && e.altKey)                      mostrarTab('pedido');
+  if(e.key === '2' && e.altKey)                      mostrarTab('hist');
+  if(e.key === '3' && e.altKey)                      mostrarTab('resumen');
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT — seleccionar primer puesto pendiente
+   BUG FIX: inicializar el historial con los datos de Jinja
+═══════════════════════════════════════════════════════════════ */
+(function init(){
+  if(!PUESTOS.length){ mostrarTodos(); return; }
+
+  /* Inicializar historial vacío donde no existe */
+  PUESTOS.forEach(p => {
+    if(!Array.isArray(p.historial)) p.historial = [];
+  });
+
+  const primerPendiente = PUESTOS.findIndex(p => p.estado !== 'finalizada');
+  seleccionarPuesto(primerPendiente >= 0 ? primerPendiente : 0);
+
+  /* Actualizar badges de historial con datos iniciales de Jinja */
+  const p0 = PUESTOS[primerPendiente >= 0 ? primerPendiente : 0];
+  if(p0) actualizarBadgeHist(p0.historial || []);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,803 @@
+{% from 'footer.html' import footer %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Empresarial — Coopidrogas</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══ DASHBOARD EMPRESARIAL ═══════════════════════════════════ */
+.db-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 28px; height:58px;
+  background:var(--bg-card); border-bottom:1px solid var(--border);
+  box-shadow:var(--sh-sm); position:sticky; top:0; z-index:200; gap:12px;
+}
+.db-nav {
+  display:flex; gap:4px; align-items:center;
+}
+.db-nav-btn {
+  padding:6px 14px; border-radius:var(--r-sm); border:none;
+  font-family:var(--font); font-size:.78rem; font-weight:600;
+  cursor:pointer; color:var(--text-3); background:transparent;
+  transition:all var(--tx); text-decoration:none; display:inline-flex;
+  align-items:center; gap:5px;
+}
+.db-nav-btn:hover { background:var(--bg-hover); color:var(--text); }
+.db-nav-btn.active { background:var(--primary); color:#fff; }
+
+/* ── Sección KPI superior */
+.kpi-row {
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:12px; margin-bottom:20px;
+}
+.kpi-mini {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:18px 16px;
+  position:relative; overflow:hidden;
+  transition:transform var(--tx), box-shadow var(--tx);
+  box-shadow:var(--sh-xs);
+}
+.kpi-mini:hover { transform:translateY(-2px); box-shadow:var(--sh-md); }
+.kpi-mini::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:currentColor; opacity:.6;
+}
+.kpi-mini-icon { font-size:1.3rem; margin-bottom:8px; display:block; }
+.kpi-mini-val  { font-family:var(--display); font-size:2.2rem; line-height:1; letter-spacing:.02em; }
+.kpi-mini-lbl  { font-size:.67rem; color:var(--text-3); font-weight:700;
+                  text-transform:uppercase; letter-spacing:.07em; margin-top:4px; }
+.kpi-mini-delta {
+  position:absolute; top:12px; right:12px;
+  font-size:.68rem; font-weight:700; padding:2px 6px;
+  border-radius:var(--r-xs);
+}
+.delta-up   { background:var(--emerald-bg); color:var(--emerald-600); }
+.delta-down { background:var(--rose-bg);    color:var(--rose-600); }
+.delta-flat { background:var(--navy-100);   color:var(--navy-500); }
+.kpi-mini.accent  { color:var(--amber-500); }
+.kpi-mini.success { color:var(--emerald-500); }
+.kpi-mini.info    { color:var(--navy-400); }
+.kpi-mini.danger  { color:var(--rose-500); }
+.kpi-mini.sky     { color:var(--sky-500); }
+.kpi-mini.violet  { color:var(--violet-500); }
+
+/* ── Gráficas */
+.chart-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:20px; box-shadow:var(--sh-xs);
+}
+.chart-card-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);
+}
+.chart-title {
+  font-weight:700; font-size:.86rem; color:var(--text);
+  display:flex; align-items:center; gap:8px;
+}
+.chart-canvas-wrap { position:relative; }
+
+/* ── Turnos comparativa */
+.turno-compare {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px;
+}
+.tc-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:20px; position:relative; overflow:hidden;
+  box-shadow:var(--sh-xs);
+}
+.tc-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+}
+.tc-henry::before  { background:var(--turno-henry); }
+.tc-german::before { background:var(--turno-german); }
+.tc-jhonny::before { background:var(--turno-jhonny); }
+.tc-header {
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;
+}
+.tc-name { font-family:var(--display); font-size:1.3rem; letter-spacing:.04em; }
+.tc-henry  .tc-name { color:var(--turno-henry); }
+.tc-german .tc-name { color:var(--turno-german); }
+.tc-jhonny .tc-name { color:var(--turno-jhonny); }
+.tc-metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tc-metric { text-align:center; }
+.tc-metric-val { font-family:var(--display); font-size:1.5rem; color:var(--text); line-height:1; }
+.tc-metric-lbl { font-size:.63rem; color:var(--text-3); font-weight:700;
+                  text-transform:uppercase; letter-spacing:.06em; margin-top:2px; }
+.tc-bar-wrap { margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+.tc-bar-label {
+  display:flex; justify-content:space-between; font-size:.72rem;
+  color:var(--text-3); margin-bottom:5px;
+}
+.tc-bar-pct { font-weight:700; }
+.tc-henry  .tc-bar-pct { color:var(--turno-henry); }
+.tc-german .tc-bar-pct { color:var(--turno-german); }
+.tc-jhonny .tc-bar-pct { color:var(--turno-jhonny); }
+
+/* ── Alertas operativas */
+.alert-list { display:flex; flex-direction:column; gap:8px; }
+.alert-item {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 14px; border-radius:var(--r);
+  border:1px solid var(--border); background:var(--bg-card);
+  transition:background var(--tx); cursor:default;
+}
+.alert-item:hover { background:var(--bg-hover); }
+.alert-icon { font-size:1.1rem; flex-shrink:0; }
+.alert-body { flex:1; min-width:0; }
+.alert-msg  { font-size:.8rem; font-weight:600; color:var(--text); }
+.alert-sub  { font-size:.7rem; color:var(--text-3); margin-top:1px; }
+.alert-time { font-size:.68rem; font-family:var(--mono); color:var(--text-4); flex-shrink:0; }
+.alert-item.warn  { border-left:3px solid var(--amber-500); }
+.alert-item.error { border-left:3px solid var(--rose-500); }
+.alert-item.ok    { border-left:3px solid var(--emerald-500); }
+.alert-item.info  { border-left:3px solid var(--navy-400); }
+
+/* ── Mapa de calor operativo */
+.heatmap-wrap { overflow-x:auto; }
+.heatmap-grid {
+  display:grid; grid-template-columns:repeat(13,1fr);
+  gap:4px; min-width:520px;
+}
+.hm-cell {
+  aspect-ratio:1; border-radius:var(--r-xs);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.6rem; font-weight:700; color:#fff;
+  transition:opacity var(--tx); cursor:default;
+}
+.hm-cell:hover { opacity:.8; }
+
+/* ── Tabla operarios live */
+.operarios-live { }
+.op-row {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 16px; border-bottom:1px solid var(--border);
+  transition:background var(--tx);
+}
+.op-row:hover { background:var(--bg-hover); }
+.op-row:last-child { border-bottom:none; }
+.op-avatar {
+  width:34px; height:34px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.85rem; font-weight:700; flex-shrink:0;
+  font-family:var(--display); letter-spacing:.02em;
+}
+.op-info { flex:1; min-width:0; }
+.op-name { font-size:.82rem; font-weight:600; color:var(--text); }
+.op-meta { font-size:.7rem; color:var(--text-3); margin-top:1px; display:flex; gap:6px; }
+.op-progress { flex:1; min-width:80px; }
+.op-stats { display:flex; gap:8px; text-align:right; flex-shrink:0; }
+.op-stat-val { font-family:var(--mono); font-size:.78rem; font-weight:700; color:var(--text-2); }
+.op-stat-lbl { font-size:.63rem; color:var(--text-4); }
+
+/* ── Live pulse indicator */
+.live-row {
+  display:flex; align-items:center; gap:8px;
+  font-size:.75rem; color:var(--text-3); margin-bottom:16px;
+}
+
+/* Responsive */
+@media(max-width:1200px){
+  .kpi-row { grid-template-columns:repeat(3,1fr); }
+  .turno-compare { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:768px){
+  .kpi-row { grid-template-columns:repeat(2,1fr); }
+  .turno-compare { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOPBAR ─────────────────────────────────────────────────── -->
+<header class="db-topbar">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="topbar-brand">
+      <div class="brand-icon">💊</div>
+      <span style="font-family:var(--display);font-size:1.05rem;letter-spacing:.05em;">COOPIDROGAS</span>
+    </div>
+    <nav class="db-nav">
+      <a href="/admin"     class="db-nav-btn">⚙️ Admin</a>
+      <a href="/dashboard" class="db-nav-btn active">📊 Dashboard</a>
+      <a href="/reportes"  class="db-nav-btn">📈 Reportes</a>
+    </nav>
+  </div>
+  <div class="topbar-actions">
+    <div class="live-row" style="margin:0;">
+      <span class="brand-pulse"></span>
+      <span id="ts-display" style="font-family:var(--mono);font-size:.7rem;"></span>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="actualizarTodo()">🔄 Actualizar</button>
+    <button class="dark-toggle" onclick="toggleDark()" title="Cambiar tema"></button>
+    <a href="/logout" class="btn btn-ghost btn-sm">⏻ Salir</a>
+  </div>
+</header>
+
+<div class="main-wrap">
+<div class="page-content">
+
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1>DASHBOARD OPERATIVO</h1>
+      <p>Monitoreo en tiempo real · Coopidrogas v2.0 · {{ graficas and "Actualización automática cada 30s" }}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="/exportar/rutas.csv"     class="btn btn-ghost btn-sm">⬇️ CSV Rutas</a>
+      <a href="/exportar/turnos.csv"    class="btn btn-ghost btn-sm">⬇️ CSV Turnos</a>
+      <a href="/exportar/operarios.csv" class="btn btn-ghost btn-sm">⬇️ CSV Operarios</a>
+    </div>
+  </div>
+
+  <!-- ══ KPIs EJECUTIVOS ═══════════════════════════════════════ -->
+  <div class="kpi-row">
+    <div class="kpi-mini accent">
+      <span class="kpi-mini-icon">⚡</span>
+      <div class="kpi-mini-val" id="kv-escaneos">{{ kpis.escaneos }}</div>
+      <div class="kpi-mini-lbl">Escaneos totales</div>
+      <span class="kpi-mini-delta delta-up">↑ Live</span>
+    </div>
+    <div class="kpi-mini success">
+      <span class="kpi-mini-icon">✅</span>
+      <div class="kpi-mini-val" id="kv-cumpl">{{ kpis.cumplimiento }}%</div>
+      <div class="kpi-mini-lbl">Cumplimiento</div>
+    </div>
+    <div class="kpi-mini info">
+      <span class="kpi-mini-icon">🎯</span>
+      <div class="kpi-mini-val" id="kv-efic">{{ kpis.eficiencia }}%</div>
+      <div class="kpi-mini-lbl">Eficiencia</div>
+    </div>
+    <div class="kpi-mini danger">
+      <span class="kpi-mini-icon">⚠️</span>
+      <div class="kpi-mini-val" id="kv-err">{{ kpis.errores }}</div>
+      <div class="kpi-mini-lbl">Errores</div>
+    </div>
+    <div class="kpi-mini sky">
+      <span class="kpi-mini-icon">👷</span>
+      <div class="kpi-mini-val" id="kv-activos">{{ kpis.operarios_activos }}</div>
+      <div class="kpi-mini-lbl">Op. activos</div>
+    </div>
+    <div class="kpi-mini violet">
+      <span class="kpi-mini-icon">📋</span>
+      <div class="kpi-mini-val" id="kv-novpend">{{ kpis.novedades_pend }}</div>
+      <div class="kpi-mini-lbl">Nov. pendientes</div>
+    </div>
+  </div>
+
+  <!-- ══ TURNOS COMPARATIVA ════════════════════════════════════ -->
+  <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+    <span class="card-title">⏱️ Comparativa de Turnos</span>
+    <a href="/reportes" class="btn btn-ghost btn-sm">Ver reporte completo →</a>
+  </div>
+  <div class="turno-compare" id="turnos-container">
+  {% for tid, t in rep_turnos.items() %}
+  <div class="tc-card tc-{{ tid }}" id="tc-{{ tid }}">
+    <div class="tc-header">
+      <div class="tc-name">Turno {{ t.info.nombre }}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <span class="badge {{ t.info.badge }}">{{ t.operarios }} operarios</span>
+        <span class="badge badge-gray">{{ t.rutas }} rutas</span>
+      </div>
+    </div>
+    <div class="tc-metrics">
+      <div class="tc-metric">
+        <div class="tc-metric-val tc-esc-{{ tid }}">{{ t.escaneos }}</div>
+        <div class="tc-metric-lbl">Escaneos</div>
+      </div>
+      <div class="tc-metric">
+        <div class="tc-metric-val tc-fin-{{ tid }}">{{ t.finalizadas }}</div>
+        <div class="tc-metric-lbl">Rutas OK</div>
+      </div>
+      <div class="tc-metric">
+        <div class="tc-metric-val tc-err-{{ tid }}" style="color:var(--rose-600);">{{ t.errores }}</div>
+        <div class="tc-metric-lbl">Errores</div>
+      </div>
+      <div class="tc-metric">
+        <div class="tc-metric-val tc-cumpl-{{ tid }}">{{ t.cumplimiento }}%</div>
+        <div class="tc-metric-lbl">Cumplim.</div>
+      </div>
+    </div>
+    <div class="tc-bar-wrap">
+      <div class="tc-bar-label">
+        <span>Eficiencia del turno</span>
+        <span class="tc-bar-pct tc-efic-{{ tid }}">{{ t.eficiencia }}%</span>
+      </div>
+      <div class="progress-wrap" style="height:8px;">
+        <div class="progress-bar {% if t.eficiencia>=95 %}full{% elif t.eficiencia>=80 %}mid{% endif %}"
+             id="bar-efic-{{ tid }}" style="width:{{ t.eficiencia }}%;"></div>
+      </div>
+      <div class="tc-bar-label" style="margin-top:8px;">
+        <span>Cumplimiento</span>
+        <span class="tc-bar-pct tc-cumpl-{{ tid }}">{{ t.cumplimiento }}%</span>
+      </div>
+      <div class="progress-wrap" style="height:8px;">
+        <div class="progress-bar {% if t.cumplimiento>=95 %}full{% elif t.cumplimiento>=70 %}mid{% endif %}"
+             id="bar-cumpl-{{ tid }}" style="width:{{ t.cumplimiento }}%;"></div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+
+  <!-- ══ GRÁFICAS ══════════════════════════════════════════════ -->
+  <div class="layout-two" style="margin-bottom:20px;">
+
+    <!-- Escaneos por hora -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">📈 Actividad por Hora</span>
+        <div class="live-row" style="margin:0;">
+          <span class="brand-pulse"></span><span style="font-size:.72rem;color:var(--text-3);">Tiempo real</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:200px;">
+        <canvas id="chart-horas"></canvas>
+      </div>
+    </div>
+
+    <!-- Estado de rutas (donut) -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">🗺️ Estado de Rutas</span>
+        <div style="display:flex;gap:8px;">
+          <span class="badge badge-gray" id="badge-total-rutas">{{ rutas|length }} rutas</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;height:200px;">
+        <div style="flex:1;max-width:180px;margin:auto;">
+          <canvas id="chart-estados"></canvas>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:12px;height:12px;border-radius:3px;background:#10b981;flex-shrink:0;"></div>
+            <span style="font-size:.78rem;color:var(--text-2);">Finalizadas</span>
+            <span style="font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--emerald-600);margin-left:auto;" id="cnt-fin">{{ graficas.estados.finalizada }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:12px;height:12px;border-radius:3px;background:#3b6cc7;flex-shrink:0;"></div>
+            <span style="font-size:.78rem;color:var(--text-2);">En proceso</span>
+            <span style="font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--navy-500);margin-left:auto;" id="cnt-proc">{{ graficas.estados.en_proceso }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:12px;height:12px;border-radius:3px;background:#f59e0b;flex-shrink:0;"></div>
+            <span style="font-size:.78rem;color:var(--text-2);">Pendientes</span>
+            <span style="font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--amber-600);margin-left:auto;" id="cnt-pend">{{ graficas.estados.pendiente }}</span>
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <div style="font-size:.7rem;color:var(--text-3);">Tasa de finalización</div>
+            <div style="font-family:var(--display);font-size:1.4rem;color:var(--emerald-500);">
+              {{ ((graficas.estados.finalizada / (rutas|length)) * 100)|round(1) if rutas else 0 }}%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparativa barras por turno -->
+  <div class="layout-two" style="margin-bottom:20px;">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">📊 Escaneos por Turno</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:200px;">
+        <canvas id="chart-turnos-esc"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">🎯 Eficiencia por Turno</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:200px;">
+        <canvas id="chart-turnos-efic"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TABLA OPERARIOS LIVE + ALERTAS ════════════════════════ -->
+  <div class="layout-two" style="margin-bottom:20px;">
+
+    <!-- Operarios -->
+    <div class="chart-card" style="padding:0;overflow:hidden;">
+      <div class="chart-card-header" style="padding:16px 20px;">
+        <span class="chart-title">👷 Operarios en Tiempo Real</span>
+        <a href="/exportar/operarios.csv" class="btn btn-ghost btn-xs">⬇️ CSV</a>
+      </div>
+      <div id="operarios-live-list">
+      {% for op in rep_operarios %}
+      {% set t = turnos.get(op.turno, {}) %}
+      <div class="op-row" data-username="{{ op.username }}">
+        <div class="op-avatar" style="
+          background:{% if op.turno=='henry' %}var(--turno-henry-bg){% elif op.turno=='german' %}var(--turno-german-bg){% elif op.turno=='jhonny' %}var(--turno-jhonny-bg){% else %}var(--navy-100){% endif %};
+          color:{% if op.turno=='henry' %}var(--turno-henry){% elif op.turno=='german' %}var(--turno-german){% elif op.turno=='jhonny' %}var(--turno-jhonny){% else %}var(--navy-500){% endif %};">
+          {{ op.nombre[:2]|upper }}
+        </div>
+        <div class="op-info">
+          <div class="op-name">{{ op.nombre }}</div>
+          <div class="op-meta">
+            <span>{{ op.ruta }}</span>
+            {% if op.turno and op.turno != '–' %}
+            <span class="turno-chip turno-{{ op.turno }}" style="font-size:.6rem;padding:1px 6px;">{{ t.get('nombre', op.turno) }}</span>
+            {% endif %}
+            <span class="badge estado-{{ op.estado }}" style="font-size:.6rem;padding:1px 6px;">{{ op.estado.replace('_',' ') }}</span>
+          </div>
+          <div style="margin-top:5px;">
+            <div class="progress-wrap" style="height:4px;">
+              <div class="progress-bar {% if op.cumplimiento>=100 %}full{% elif op.cumplimiento>=60 %}mid{% endif %}"
+                   style="width:{{ op.cumplimiento }}%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="op-stats">
+          <div>
+            <div class="op-stat-val" style="color:var(--amber-500);">{{ op.escaneos }}</div>
+            <div class="op-stat-lbl">Scans</div>
+          </div>
+          <div>
+            <div class="op-stat-val" style="color:var(--emerald-600);">{{ op.eficiencia }}%</div>
+            <div class="op-stat-lbl">Efic.</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      </div>
+    </div>
+
+    <!-- Alertas operativas -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">🔔 Alertas Operativas</span>
+        <span class="badge badge-red" id="badge-alertas">{{ kpis.novedades_pend }} activas</span>
+      </div>
+      <div class="alert-list" id="alertas-list">
+        <!-- Rutas finalizadas -->
+        {% for rid, r in rutas.items() %}
+        {% if r.fin %}
+        <div class="alert-item ok">
+          <span class="alert-icon">✅</span>
+          <div class="alert-body">
+            <div class="alert-msg">Ruta {{ rid }} finalizada</div>
+            <div class="alert-sub">{{ r.drogeria }} · Duración: {{ r.duracion or '–' }}</div>
+          </div>
+          <span class="alert-time">{{ r.fin }}</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+        <!-- Novedades pendientes -->
+        {% for s in solicitudes if s.get('estado','pendiente')=='pendiente' %}
+        <div class="alert-item warn">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-body">
+            <div class="alert-msg">Novedad en Ruta {{ s.ruta_id }}</div>
+            <div class="alert-sub">{{ s.usuario }} · {{ s.tipo.replace('_',' ')|title }}</div>
+          </div>
+          <span class="alert-time">{{ s.hora }}</span>
+        </div>
+        {% endfor %}
+        <!-- Rutas con errores -->
+        {% for rid, r in rutas.items() %}
+        {% if r.errores > 0 and r.estado != 'finalizada' %}
+        <div class="alert-item error">
+          <span class="alert-icon">❌</span>
+          <div class="alert-body">
+            <div class="alert-msg">Errores en Ruta {{ rid }}</div>
+            <div class="alert-sub">{{ r.errores }} error{{ 'es' if r.errores > 1 else '' }} detectado{{ 's' if r.errores > 1 else '' }}</div>
+          </div>
+          <span class="alert-time">{{ r.inicio or '–' }}</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% if not solicitudes and not rutas.values()|selectattr('fin')|list %}
+        <div class="alert-item info">
+          <span class="alert-icon">ℹ️</span>
+          <div class="alert-body">
+            <div class="alert-msg">Sistema operativo normal</div>
+            <div class="alert-sub">Sin alertas activas</div>
+          </div>
+          <span class="alert-time">Ahora</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TABLA ESTADO RUTAS LIVE ═══════════════════════════════ -->
+  <div class="chart-card" style="margin-bottom:20px;padding:0;overflow:hidden;">
+    <div class="chart-card-header" style="padding:16px 20px;">
+      <span class="chart-title">📡 Estado de Rutas — Tiempo Real</span>
+      <div style="display:flex;gap:7px;align-items:center;">
+        <div class="live-row" style="margin:0;gap:6px;">
+          <span class="brand-pulse"></span>
+          <span id="last-update-db" style="font-family:var(--mono);font-size:.68rem;color:var(--text-3);"></span>
+        </div>
+        <a href="/exportar/rutas.csv" class="btn btn-ghost btn-sm">⬇️ CSV</a>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="tabla-live-db">
+        <thead>
+          <tr>
+            <th>Ruta</th><th>Droguería</th><th>Operario</th><th>Turno</th>
+            <th>Estado</th><th>Progreso</th><th>Errores</th><th>Tiempo</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for rid, r in rutas.items() %}
+        {% set st_r = r %}
+        {% set pct  = ((r.selladas_actual / r.selladas_total)*100)|round(1) if r.selladas_total > 0 else 0 %}
+        {% set est  = r.estado %}
+        {% set u_op = usuarios|selectattr('username','equalto',r.usuario or '')|first|default({}) %}
+        {% set t_id = u_op.get('turno','') %}
+        {% set t_info = turnos.get(t_id, {}) %}
+        <tr id="dbrow-{{ rid }}">
+          <td><span class="badge badge-orange">{{ rid }}</span></td>
+          <td style="font-size:.82rem;font-weight:500;">{{ r.drogeria }}</td>
+          <td>
+            {% if r.usuario %}
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="width:24px;height:24px;border-radius:50%;
+                background:{% if t_id=='henry' %}var(--turno-henry-bg){% elif t_id=='german' %}var(--turno-german-bg){% elif t_id=='jhonny' %}var(--turno-jhonny-bg){% else %}var(--navy-100){% endif %};
+                display:flex;align-items:center;justify-content:center;
+                font-size:.6rem;font-weight:700;
+                color:{% if t_id=='henry' %}var(--turno-henry){% elif t_id=='german' %}var(--turno-german){% elif t_id=='jhonny' %}var(--turno-jhonny){% else %}var(--navy-500){% endif %};">
+                {{ r.usuario[:2]|upper }}
+              </div>
+              <span class="badge badge-blue" style="font-size:.68rem;">{{ r.usuario }}</span>
+            </div>
+            {% else %}<span class="badge badge-gray">Sin asignar</span>{% endif %}
+          </td>
+          <td>
+            {% if t_id %}
+            <span class="turno-chip turno-{{ t_id }}">{{ t_info.get('nombre','') }}</span>
+            {% else %}<span class="badge badge-gray">–</span>{% endif %}
+          </td>
+          <td>
+            <span class="badge estado-{{ est }}" id="db-estado-{{ rid }}">
+              <span class="dot-estado dot-{{ est }}"></span>
+              {{ {'pendiente':'Pendiente','en_proceso':'En proceso','finalizada':'Finalizada'}.get(est, est) }}
+            </span>
+          </td>
+          <td style="min-width:150px;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <div style="flex:1;">
+                <div class="progress-wrap" style="height:5px;">
+                  <div class="progress-bar {% if pct>=100 %}full{% elif pct>=50 %}mid{% endif %}"
+                       id="db-bar-{{ rid }}" style="width:{{ pct }}%;"></div>
+                </div>
+              </div>
+              <span style="font-size:.7rem;font-family:var(--mono);
+                color:{% if pct>=100 %}var(--emerald-600){% else %}var(--amber-600){% endif %};"
+                id="db-pct-{{ rid }}">{{ pct }}%</span>
+              <span style="font-size:.68rem;color:var(--text-4);" id="db-scan-{{ rid }}">
+                {{ r.selladas_actual }}/{{ r.selladas_total }}
+              </span>
+            </div>
+          </td>
+          <td id="db-err-{{ rid }}">
+            {% if r.errores > 0 %}<span class="badge badge-red">{{ r.errores }}</span>
+            {% else %}<span class="badge badge-green">✅</span>{% endif %}
+          </td>
+          <td style="font-family:var(--mono);font-size:.73rem;color:var(--text-3);">
+            {% if r.inicio %}⏱️ {{ r.inicio }}{% if r.fin %} → {{ r.fin }}{% endif %}
+            {% else %}–{% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:4px;">
+              <a href="/ruta/{{ rid }}" class="btn btn-blue btn-xs">👁️</a>
+              <a href="/exportar/historial/{{ rid }}.csv" class="btn btn-ghost btn-xs">⬇️</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /page-content -->
+{{ footer() }}
+</div><!-- /main-wrap -->
+
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const GRAFICAS = {{ graficas | tojson }};
+const TURNOS_IDS = {{ rep_turnos.keys()|list | tojson }};
+
+/* ── TEMA */
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('coop_theme', document.body.classList.contains('dark') ? 'dark':'light');
+  updateChartColors();
+}
+(function(){ if(localStorage.getItem('coop_theme')==='dark') document.body.classList.add('dark'); })();
+
+/* ── TOAST */
+function toast(t,m,type='info'){
+  const c=document.getElementById('toasts'),el=document.createElement('div');
+  el.className=`toast ${type}`;
+  const ico={success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+  el.innerHTML=`<span class="toast-icon">${ico[type]||'ℹ️'}</span><div class="toast-body"><div class="toast-title">${t}</div>${m?`<div class="toast-msg">${m}</div>`:''}</div>`;
+  c.appendChild(el); setTimeout(()=>el.remove(),4500);
+}
+
+/* ── TIMESTAMP */
+function tick(){
+  const now=new Date();
+  document.getElementById('ts-display').textContent=now.toLocaleString('es-CO',{hour12:false});
+}
+tick(); setInterval(tick,1000);
+
+/* ── CHART.JS — helpers de color */
+function isDark(){ return document.body.classList.contains('dark'); }
+function tc(){ return isDark()?'#b8c9e8':'#0f172a'; }
+function gc(){ return isDark()?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)'; }
+
+/* ── CHART: Actividad por hora */
+const ctxHoras = document.getElementById('chart-horas').getContext('2d');
+const chartHoras = new Chart(ctxHoras, {
+  type:'line',
+  data:{
+    labels: GRAFICAS.horas,
+    datasets:[{
+      label:'Escaneos',
+      data: GRAFICAS.serie_escaneos,
+      borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,.12)',
+      tension:.4, fill:true, pointRadius:3, pointHoverRadius:6,
+      borderWidth:2,
+    },{
+      label:'Errores',
+      data: GRAFICAS.serie_errores,
+      borderColor:'#f43f5e', backgroundColor:'rgba(244,63,94,.08)',
+      tension:.4, fill:true, pointRadius:2, borderWidth:2,
+      borderDash:[4,4],
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:tc(),font:{family:'DM Sans',size:11}}},tooltip:{mode:'index'}},
+    scales:{
+      x:{grid:{color:gc()},ticks:{color:tc(),font:{size:10}}},
+      y:{grid:{color:gc()},ticks:{color:tc(),font:{size:10},precision:0},beginAtZero:true},
+    }
+  }
+});
+
+/* ── CHART: Estado rutas (donut) */
+const ctxEst = document.getElementById('chart-estados').getContext('2d');
+const chartEstados = new Chart(ctxEst,{
+  type:'doughnut',
+  data:{
+    labels:['Finalizadas','En proceso','Pendientes'],
+    datasets:[{
+      data:[{{ graficas.estados.finalizada }},{{ graficas.estados.en_proceso }},{{ graficas.estados.pendiente }}],
+      backgroundColor:['#10b981','#3b6cc7','#f59e0b'],
+      borderWidth:0, hoverOffset:6,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'70%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}`}}}
+  }
+});
+
+/* ── CHART: Escaneos por turno (barras) */
+const turnosLabels = GRAFICAS.turnos_labels;
+const turnosEsc    = GRAFICAS.turnos_esc;
+const turnosColors = ['#f59e0b','#0ea5e9','#10b981'];
+
+const ctxTE = document.getElementById('chart-turnos-esc').getContext('2d');
+const chartTurnosEsc = new Chart(ctxTE,{
+  type:'bar',
+  data:{
+    labels: turnosLabels,
+    datasets:[{
+      label:'Escaneos',
+      data: turnosEsc,
+      backgroundColor: turnosColors.map(c=>c+'99'),
+      borderColor:     turnosColors,
+      borderWidth:2, borderRadius:6,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:tc(),font:{family:'Bebas Neue',size:14}}},
+      y:{grid:{color:gc()},ticks:{color:tc(),precision:0},beginAtZero:true},
+    }
+  }
+});
+
+/* ── CHART: Eficiencia por turno (barras horizontales) */
+const ctxTEf = document.getElementById('chart-turnos-efic').getContext('2d');
+const chartTurnosEfic = new Chart(ctxTEf,{
+  type:'bar',
+  data:{
+    labels: turnosLabels,
+    datasets:[{
+      label:'Eficiencia %',
+      data: GRAFICAS.turnos_efic,
+      backgroundColor: turnosColors.map(c=>c+'99'),
+      borderColor:     turnosColors,
+      borderWidth:2, borderRadius:6,
+    }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:gc()},ticks:{color:tc(),callback:v=>v+'%'},max:100,beginAtZero:true},
+      y:{grid:{display:false},ticks:{color:tc(),font:{family:'Bebas Neue',size:13}}},
+    }
+  }
+});
+
+function updateChartColors(){
+  [chartHoras,chartEstados,chartTurnosEsc,chartTurnosEfic].forEach(ch=>{
+    if(ch.options.plugins?.legend?.labels)
+      ch.options.plugins.legend.labels.color=tc();
+    ['x','y'].forEach(ax=>{
+      if(ch.options.scales?.[ax]){
+        if(ch.options.scales[ax].ticks) ch.options.scales[ax].ticks.color=tc();
+        if(ch.options.scales[ax].grid?.color) ch.options.scales[ax].grid.color=gc();
+      }
+    });
+    ch.update();
+  });
+}
+
+/* ── POLLING 30s */
+function actualizarTodo(){
+  fetch('/api/dashboard_data')
+  .then(r=>r.json())
+  .then(d=>{
+    if(!d.ok) return;
+    const k=d.kpis;
+    setV('kv-escaneos',k.escaneos);
+    setV('kv-cumpl',k.cumplimiento+'%');
+    setV('kv-efic',k.eficiencia+'%');
+    setV('kv-err',k.errores);
+    setV('kv-activos',k.operarios_activos);
+    setV('kv-novpend',k.novedades_pend);
+
+    // Turnos
+    Object.entries(d.turnos).forEach(([tid,tv])=>{
+      setC(`tc-esc-${tid}`,tv.escaneos);
+      setC(`tc-fin-${tid}`,tv.finalizadas);
+      setC(`tc-err-${tid}`,tv.errores);
+      setC(`tc-efic-${tid}`,tv.eficiencia+'%');
+      setC(`tc-cumpl-${tid}`,tv.cumplimiento+'%');
+      const bef=document.getElementById(`bar-efic-${tid}`);
+      const bec=document.getElementById(`bar-cumpl-${tid}`);
+      if(bef) bef.style.width=tv.eficiencia+'%';
+      if(bec) bec.style.width=tv.cumplimiento+'%';
+    });
+
+    // Gráficas
+    const g=d.graficas;
+    chartHoras.data.datasets[0].data=g.serie_escaneos;
+    chartHoras.data.datasets[1].data=g.serie_errores;
+    chartHoras.update();
+    chartEstados.data.datasets[0].data=[g.estados.finalizada,g.estados.en_proceso,g.estados.pendiente];
+    chartEstados.update();
+    chartTurnosEsc.data.datasets[0].data=g.turnos_esc;
+    chartTurnosEsc.update();
+    chartTurnosEfic.data.datasets[0].data=g.turnos_efic;
+    chartTurnosEfic.update();
+
+    setV('last-update-db','↻ '+new Date().toLocaleTimeString('es-CO'));
+    setV('badge-alertas',k.novedades_pend+' activas');
+  })
+  .catch(()=>{});
+}
+
+function setV(id,val){const e=document.getElementById(id);if(e)e.textContent=val;}
+function setC(cls,val){document.querySelectorAll('.'+CSS.escape(cls)).forEach(e=>e.textContent=val);}
+
+actualizarTodo();
+setInterval(actualizarTodo,30000);
+</script>
+</body>
+</html>

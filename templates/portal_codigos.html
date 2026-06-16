@@ -1,0 +1,1088 @@
+{% from 'footer.html' import footer %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Portal Códigos Únicos — Coopidrogas</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   PORTAL DE CÓDIGOS ÚNICOS — Diseño premium Coopidrogas v8
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Scanner hero ──────────────────────────────────────────── */
+.cu-hero {
+  background: linear-gradient(135deg, var(--brand-950) 0%, var(--brand-800) 60%, var(--brand-600) 100%);
+  border-radius: var(--r-xl);
+  padding: 32px 36px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.cu-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: rgba(99,102,241,.12);
+  pointer-events: none;
+}
+.cu-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 30%;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(245,158,11,.08);
+  pointer-events: none;
+}
+.cu-hero-content { position: relative; z-index: 1; }
+.cu-hero-title {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  color: #fff;
+  letter-spacing: .05em;
+  margin-bottom: 6px;
+}
+.cu-hero-sub {
+  font-size: .83rem;
+  color: rgba(255,255,255,.65);
+  margin-bottom: 24px;
+  max-width: 520px;
+  line-height: 1.65;
+}
+
+/* ── Scanner principal ─────────────────────────────────────── */
+.cu-scanner-wrap {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.cu-scanner-input {
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  letter-spacing: .22em;
+  font-weight: 700;
+  background: rgba(255,255,255,.08);
+  border: 2px solid rgba(245,158,11,.5);
+  border-radius: var(--r-lg);
+  padding: 14px 20px;
+  color: #fff;
+  flex: 1;
+  min-width: 200px;
+  max-width: 340px;
+  box-shadow: 0 0 0 4px rgba(245,158,11,.08);
+  transition: all var(--tx-md);
+  caret-color: var(--accent-400);
+}
+.cu-scanner-input::placeholder {
+  color: rgba(255,255,255,.3);
+  font-size: 1rem;
+  letter-spacing: .05em;
+}
+.cu-scanner-input:focus {
+  outline: none;
+  border-color: var(--accent-400);
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 0 0 4px rgba(245,158,11,.2);
+}
+.cu-scanner-input.flash-ok {
+  border-color: var(--success-400);
+  background: rgba(16,185,129,.12);
+  box-shadow: 0 0 0 4px rgba(16,185,129,.2);
+}
+.cu-scanner-input.flash-err {
+  border-color: var(--danger-400);
+  background: rgba(244,63,94,.12);
+  box-shadow: 0 0 0 4px rgba(244,63,94,.2);
+}
+
+.cu-btn-scan {
+  padding: 14px 28px;
+  background: linear-gradient(135deg, var(--accent-500), var(--accent-600));
+  color: var(--brand-950);
+  border: none;
+  border-radius: var(--r-lg);
+  font-family: var(--display);
+  font-size: 1rem;
+  letter-spacing: .06em;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--sh-accent);
+  transition: all var(--tx);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cu-btn-scan:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(245,158,11,.5); }
+.cu-btn-scan:active { transform: scale(.97); }
+.cu-btn-scan:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+.cu-btn-solo-buscar {
+  padding: 14px 20px;
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.8);
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: var(--r-lg);
+  font-family: var(--font);
+  font-size: .83rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--tx);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cu-btn-solo-buscar:hover { background: rgba(255,255,255,.14); }
+
+/* Flash bar */
+.cu-flash {
+  height: 3px;
+  border-radius: var(--r-full);
+  margin-top: 8px;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.cu-flash-ok  { background: linear-gradient(90deg, var(--success-500), var(--success-400)); }
+.cu-flash-err { background: linear-gradient(90deg, var(--danger-500), var(--danger-400)); }
+
+/* ── Resultado del scan ────────────────────────────────────── */
+.cu-result-panel {
+  margin-top: 16px;
+  background: rgba(255,255,255,.06);
+  border: 1.5px solid rgba(255,255,255,.12);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+  display: none;
+  animation: fade-up .25s ease;
+}
+.cu-result-panel.show { display: block; }
+.cu-result-panel.result-ok   { border-color: rgba(16,185,129,.4);  background: rgba(16,185,129,.08); }
+.cu-result-panel.result-warn { border-color: rgba(245,158,11,.4);  background: rgba(245,158,11,.08); }
+.cu-result-panel.result-err  { border-color: rgba(244,63,94,.4);   background: rgba(244,63,94,.08); }
+
+.cu-result-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.cu-result-icon { font-size: 1.6rem; flex-shrink: 0; }
+.cu-result-msg  {
+  font-size: .9rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+}
+.cu-result-msg small { display: block; font-size: .73rem; font-weight: 400; color: rgba(255,255,255,.6); margin-top: 2px; }
+.cu-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.cu-result-field .lbl {
+  font-size: .6rem;
+  color: rgba(255,255,255,.5);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 2px;
+}
+.cu-result-field .val {
+  font-size: .82rem;
+  font-weight: 600;
+  color: #fff;
+}
+.cu-result-field .val.mono { font-family: var(--mono); color: var(--accent-400); font-size: .9rem; }
+.cu-result-progress {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cu-prog-bar-wrap { flex: 1; height: 8px; background: rgba(255,255,255,.1); border-radius: var(--r-full); overflow: hidden; }
+.cu-prog-bar-fill {
+  height: 100%;
+  border-radius: var(--r-full);
+  background: linear-gradient(90deg, var(--success-500), var(--success-400));
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+.cu-prog-pct { font-family: var(--mono); font-size: .82rem; color: rgba(255,255,255,.8); min-width: 36px; text-align: right; }
+
+/* ── Contador de escaneos recientes ───────────────────────── */
+.cu-scan-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16,185,129,.15);
+  border: 1px solid rgba(16,185,129,.25);
+  border-radius: var(--r-full);
+  padding: 4px 12px;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--success-400);
+  margin-left: 12px;
+}
+.cu-scan-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--success-500);
+  animation: pulse-live 2s infinite;
+}
+
+/* ── Filtros y búsqueda ────────────────────────────────────── */
+.cu-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.cu-search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+.cu-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: .8rem; color: var(--text-5); pointer-events: none; }
+.cu-search-input { padding-left: 34px !important; }
+.cu-ruta-sel { min-width: 160px; }
+
+/* ── Tabla de códigos ──────────────────────────────────────── */
+.cu-table-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--sh-sm);
+}
+.cu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+}
+.cu-table thead th {
+  background: var(--bg-2);
+  color: var(--text-4);
+  font-weight: 700;
+  padding: 11px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--border);
+  font-size: .67rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  position: sticky;
+  top: 0;
+}
+.cu-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background var(--tx);
+}
+.cu-table tbody tr:hover { background: var(--bg-hover); }
+.cu-table tbody tr:last-child { border-bottom: none; }
+.cu-table tbody td { padding: 10px 14px; vertical-align: middle; }
+
+.cu-codigo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--brand-50);
+  border: 1.5px solid var(--brand-200);
+  border-radius: var(--r-sm);
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--brand-700);
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: all var(--tx);
+  user-select: all;
+}
+body.dark .cu-codigo-chip { background: rgba(99,102,241,.15); color: var(--brand-300); border-color: rgba(99,102,241,.3); }
+.cu-codigo-chip:hover { background: var(--brand-100); transform: scale(1.05); }
+.cu-codigo-chip .copy-icon { font-size: .7rem; color: var(--text-5); }
+
+.cu-estado-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  font-size: .68rem;
+  font-weight: 700;
+}
+.cu-estado-completo  { background: rgba(16,185,129,.1);  color: var(--success-600); border: 1px solid rgba(16,185,129,.2); }
+.cu-estado-parcial   { background: rgba(245,158,11,.1);  color: var(--accent-600);  border: 1px solid rgba(245,158,11,.2); }
+.cu-estado-pendiente { background: rgba(100,116,139,.08); color: var(--text-4);     border: 1px solid var(--border); }
+
+.cu-mini-bar-wrap { height: 5px; background: var(--border); border-radius: var(--r-full); overflow: hidden; min-width: 60px; }
+.cu-mini-bar-fill { height: 100%; border-radius: var(--r-full); background: var(--success-500); transition: width .4s ease; }
+.cu-mini-bar-fill.parcial { background: var(--accent-500); }
+
+/* ── Historial de escaneos recientes ──────────────────────── */
+.cu-hist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--tx);
+  animation: fade-up .18s ease both;
+}
+.cu-hist-item:hover { background: var(--bg-hover); }
+.cu-hist-item:last-child { border-bottom: none; }
+.cu-hist-icon { font-size: 1.1rem; flex-shrink: 0; }
+.cu-hist-body { flex: 1; min-width: 0; }
+.cu-hist-msg  { font-size: .8rem; font-weight: 600; color: var(--text); }
+.cu-hist-sub  { font-size: .7rem; color: var(--text-4); margin-top: 1px; display: flex; align-items: center; gap: 6px; }
+.cu-hist-time { font-size: .67rem; font-family: var(--mono); color: var(--text-5); flex-shrink: 0; }
+
+/* ── Stats rápidas ─────────────────────────────────────────── */
+.cu-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.cu-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--sh-xs);
+  transition: transform var(--tx-md), box-shadow var(--tx-md);
+}
+.cu-stat-card:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
+.cu-stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: currentColor; opacity: .6; }
+.cu-stat-val { font-family: var(--display); font-size: 2rem; line-height: 1; font-weight: 700; margin-bottom: 4px; }
+.cu-stat-lbl { font-size: .67rem; color: var(--text-4); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.cu-stat-card.brand  { color: var(--brand-500); }
+.cu-stat-card.success{ color: var(--success-500); }
+.cu-stat-card.amber  { color: var(--accent-500); }
+.cu-stat-card.gray   { color: var(--text-4); }
+
+/* ── Modal confirmación ────────────────────────────────────── */
+.cu-confirm-panel {
+  background: var(--bg-card);
+  border: 1.5px solid var(--brand-200);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+  margin-top: 10px;
+  display: none;
+  animation: fade-up .2s ease;
+}
+body.dark .cu-confirm-panel { border-color: rgba(99,102,241,.25); }
+.cu-confirm-panel.show { display: block; }
+.cu-confirm-msg { font-size: .85rem; color: var(--text); margin-bottom: 12px; font-weight: 500; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cu-stats-row { grid-template-columns: 1fr 1fr; }
+  .cu-scanner-input { font-size: 1.2rem; }
+  .cu-hero { padding: 24px 20px; }
+  .cu-hero-title { font-size: 1.35rem; }
+}
+@media (max-width: 480px) {
+  .cu-stats-row { grid-template-columns: 1fr 1fr; }
+  .cu-scanner-wrap { flex-direction: column; }
+  .cu-scanner-input { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOPBAR ──────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-icon">💊</div>
+    <span style="font-family:var(--display);font-size:1.05rem;letter-spacing:.05em;">COOPIDROGAS</span>
+    <span class="badge badge-brand">Portal Códigos</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="/admin"     class="btn btn-ghost btn-sm">⚙️ Admin</a>
+    <a href="/dashboard" class="btn btn-ghost btn-sm">📊 Dashboard</a>
+    <a href="/reportes"  class="btn btn-ghost btn-sm">📈 Reportes</a>
+    <button class="dark-toggle" onclick="toggleDark()"></button>
+    <a href="/logout" class="btn btn-ghost btn-sm">⏻ Salir</a>
+  </div>
+</header>
+
+<div class="main-wrap">
+<div class="page-content">
+
+  <div class="page-breadcrumb">
+    <span>🏠 Admin</span><span class="sep">›</span>
+    <span>🔢 Portal Códigos Únicos</span>
+  </div>
+
+  <!-- ── HERO — SCANNER PRINCIPAL ─────────────────────────────── -->
+  <div class="cu-hero">
+    <div class="cu-hero-content">
+      <h1 class="cu-hero-title">
+        🔢 Escaneo por Código Único
+        <span class="cu-scan-counter" id="scan-session-counter">
+          <span class="cu-scan-dot"></span>
+          <span id="scan-count-val">0</span> escaneos esta sesión
+        </span>
+      </h1>
+      <p class="cu-hero-sub">
+        Escanea o escribe el código único de 6 dígitos de cualquier producto.
+        Compatible con lectores USB tipo pistola. El código se asigna automáticamente
+        a cada producto al crear la ruta.
+      </p>
+
+      <!-- Input del escáner -->
+      <div class="cu-scanner-wrap">
+        <input
+          type="text"
+          id="cu-input"
+          class="cu-scanner-input"
+          placeholder="000000"
+          maxlength="6"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          autofocus
+        >
+        <button class="cu-btn-scan" id="cu-btn-registrar" onclick="escanearCodigo('registrar')">
+          ⚡ Registrar
+        </button>
+        <button class="cu-btn-solo-buscar" id="cu-btn-buscar" onclick="escanearCodigo('buscar')">
+          🔍 Solo buscar
+        </button>
+      </div>
+
+      <!-- Flash visual -->
+      <div id="cu-flash" class="cu-flash"></div>
+
+      <!-- Panel de resultado -->
+      <div id="cu-result" class="cu-result-panel">
+        <div class="cu-result-header">
+          <span class="cu-result-icon" id="cu-result-icon">✅</span>
+          <div>
+            <div class="cu-result-msg" id="cu-result-msg">—</div>
+          </div>
+        </div>
+        <div class="cu-result-grid" id="cu-result-grid"></div>
+        <div class="cu-result-progress" id="cu-result-progress" style="display:none;">
+          <span style="font-size:.72rem;color:rgba(255,255,255,.6);min-width:70px;">Progreso</span>
+          <div class="cu-prog-bar-wrap">
+            <div class="cu-prog-bar-fill" id="cu-prog-fill" style="width:0%;"></div>
+          </div>
+          <span class="cu-prog-pct" id="cu-prog-pct">0%</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── STATS GLOBALES ─────────────────────────────────────────── -->
+  <div class="cu-stats-row" id="cu-stats-row">
+    <!-- Generadas dinámicamente por JS -->
+  </div>
+
+  <!-- ── LAYOUT: TABLA + HISTORIAL ─────────────────────────────── -->
+  <div class="layout-two" style="align-items:flex-start;">
+
+    <!-- ── IZQUIERDA: Tabla de todos los códigos ─────────────────── -->
+    <div>
+      <div class="page-header" style="margin-bottom:12px;">
+        <div class="page-header-left">
+          <h1 style="font-size:1rem;">📋 Todos los Códigos Únicos</h1>
+          <p>Haz clic en un código para copiarlo o escanearlo</p>
+        </div>
+      </div>
+
+      <!-- Barra de controles -->
+      <div class="cu-toolbar">
+        <div class="cu-search-wrap">
+          <span class="cu-search-icon">🔍</span>
+          <input type="search" id="cu-search" class="cu-search-input"
+                 placeholder="Buscar producto, código…"
+                 oninput="filtrarTabla()">
+        </div>
+        <select id="cu-ruta-sel" class="cu-ruta-sel" onchange="filtrarTabla()">
+          <option value="">Todas las rutas</option>
+          {% for rid in rutas %}
+          <option value="{{ rid }}">{{ rid }}</option>
+          {% endfor %}
+        </select>
+        <select id="cu-estado-sel" onchange="filtrarTabla()">
+          <option value="">Todos los estados</option>
+          <option value="completo">✅ Completos</option>
+          <option value="parcial">🟡 Parciales</option>
+          <option value="pendiente">⬜ Pendientes</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="exportarCodigosCSV()">⬇️ CSV</button>
+      </div>
+
+      <!-- Tabla -->
+      <div class="cu-table-wrap" style="max-height:520px;overflow-y:auto;">
+        <table class="cu-table" id="cu-tabla">
+          <thead>
+            <tr>
+              <th>Código único</th>
+              <th>SELL-ID</th>
+              <th>Producto</th>
+              <th>Ruta</th>
+              <th>Droguería/Puesto</th>
+              <th>Progreso</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="cu-tbody">
+            <!-- Generado por JS -->
+          </tbody>
+        </table>
+        <div id="cu-tabla-empty" style="display:none;padding:32px;text-align:center;color:var(--text-3);">
+          <div style="font-size:1.8rem;margin-bottom:6px;opacity:.4;">🔢</div>
+          Sin resultados para los filtros seleccionados
+        </div>
+      </div>
+
+      <div style="margin-top:8px;font-size:.72rem;color:var(--text-4);">
+        Mostrando <strong id="cu-count-visible">—</strong> de <strong id="cu-count-total">—</strong> registros
+      </div>
+    </div>
+
+    <!-- ── DERECHA: Historial de escaneos ───────────────────────── -->
+    <div>
+      <div class="page-header" style="margin-bottom:12px;">
+        <div class="page-header-left">
+          <h1 style="font-size:1rem;">🕐 Historial de esta Sesión</h1>
+          <p>Escaneos registrados desde que abriste esta página</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="limpiarHistorialSesion()">
+          🗑️ Limpiar
+        </button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;max-height:540px;overflow-y:auto;" id="cu-hist-panel">
+        <div id="cu-hist-lista">
+          <div style="padding:32px;text-align:center;color:var(--text-3);">
+            <div style="font-size:1.8rem;margin-bottom:6px;opacity:.4;">📋</div>
+            <div style="font-size:.82rem;font-weight:600;">Sin escaneos aún</div>
+            <div style="font-size:.72rem;margin-top:4px;">Los registros de esta sesión aparecerán aquí</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info del escáner USB -->
+      <div class="alert-item info" style="margin-top:12px;">
+        <span class="alert-icon">⌨️</span>
+        <div class="alert-body">
+          <div class="alert-msg">Escáner USB listo</div>
+          <div class="alert-sub">
+            El escáner funciona como teclado. Apunta al campo amarillo y escanea.
+            El código se ingresa automáticamente y se procesa con <kbd style="font-size:.7rem;background:var(--bg-2);border:1px solid var(--border);padding:1px 5px;border-radius:3px;">Enter</kbd>.
+          </div>
+        </div>
+      </div>
+      <div class="alert-item warn" style="margin-top:6px;">
+        <span class="alert-icon">💡</span>
+        <div class="alert-body">
+          <div class="alert-msg">Atajo de teclado</div>
+          <div class="alert-sub">
+            Presiona <kbd style="font-size:.7rem;background:var(--bg-2);border:1px solid var(--border);padding:1px 5px;border-radius:3px;">F3</kbd> desde cualquier pantalla para volver al campo de escaneo.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /page-content -->
+{{ footer() }}
+</div><!-- /main-wrap -->
+
+<div class="toast-container" id="toasts"></div>
+<audio id="beep-ok"  src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" preload="auto"></audio>
+<audio id="beep-err" src="https://www.soundjay.com/buttons/sounds/beep-10.mp3" preload="auto"></audio>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   PORTAL CÓDIGOS ÚNICOS — JavaScript v8
+═══════════════════════════════════════════════════════════════ */
+
+// ── Datos cargados desde Flask ─────────────────────────────────
+const RUTAS_DATA = {{ rutas | tojson }};
+
+// ── Estado de la sesión ────────────────────────────────────────
+let sesionEscaneos = [];
+let scanCount      = 0;
+
+// ── Tema ──────────────────────────────────────────────────────
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('coop_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+(function(){ if(localStorage.getItem('coop_theme')==='dark') document.body.classList.add('dark'); })();
+
+// ═══════════════════════════════════════════════════════════════
+//  ESCÁNER
+// ═══════════════════════════════════════════════════════════════
+
+function escanearCodigo(accion) {
+  const input  = document.getElementById('cu-input');
+  const codigo = input.value.trim();
+
+  // Validar
+  if (!codigo || !/^\d{6}$/.test(codigo)) {
+    mostrarResultadoError('❌', 'Código inválido', 'Ingresa exactamente 6 dígitos numéricos');
+    flashInput('err');
+    toast('Formato inválido', 'El código debe tener exactamente 6 dígitos', 'warning');
+    return;
+  }
+
+  // Deshabilitar botones
+  const btnR = document.getElementById('cu-btn-registrar');
+  const btnB = document.getElementById('cu-btn-buscar');
+  btnR.disabled = btnB.disabled = true;
+  btnR.innerHTML = '<span class="btn-spinner"></span>';
+
+  fetch('/scan_codigo', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ codigo_unico: codigo, accion }),
+  })
+  .then(r => r.json())
+  .then(data => {
+    btnR.disabled = btnB.disabled = false;
+    btnR.innerHTML = '⚡ Registrar';
+    input.value = '';
+    input.focus();
+    procesarRespuesta(data, codigo, accion);
+  })
+  .catch(() => {
+    btnR.disabled = btnB.disabled = false;
+    btnR.innerHTML = '⚡ Registrar';
+    input.focus();
+    toast('Error de conexión', 'No se pudo contactar el servidor', 'error');
+  });
+}
+
+function procesarRespuesta(data, codigo, accion) {
+  if (!data.ok) {
+    flashInput('err');
+    flashBar('err');
+    try { document.getElementById('beep-err').play(); } catch(e){}
+
+    const msgs = {
+      formato_invalido:   { icon: '❌', titulo: 'Formato inválido' },
+      codigo_no_encontrado: { icon: '🔍', titulo: `Código ${codigo} no encontrado` },
+      ruta_finalizada:    { icon: '🏁', titulo: 'Ruta ya finalizada' },
+      puesto_finalizado:  { icon: '✅', titulo: 'Puesto ya completado' },
+    };
+    const m = msgs[data.tipo] || { icon: '⚠️', titulo: 'Error' };
+    mostrarResultadoError(m.icon, m.titulo, data.mensaje || '');
+    toast(m.titulo, data.mensaje || '', 'warning');
+    return;
+  }
+
+  flashInput('ok');
+  flashBar('ok');
+  try { document.getElementById('beep-ok').play(); } catch(e){}
+
+  if (accion === 'buscar') {
+    mostrarResultadoBusqueda(data);
+    toast(`Código ${codigo} encontrado`, `${data.producto} — ${data.drogeria}`, 'info');
+    return;
+  }
+
+  // Registrar en historial de sesión
+  scanCount++;
+  document.getElementById('scan-count-val').textContent = scanCount;
+  sesionEscaneos.unshift({
+    codigo:   codigo,
+    producto: data.producto,
+    drogeria: data.drogeria,
+    ruta_id:  data.ruta_id,
+    hora:     new Date().toLocaleTimeString('es-CO'),
+    tipo:     data.ya_estaba_completo ? 'warn' : data.producto_completado ? 'exito' : 'ok',
+    msg:      data.msg_producto,
+    sell_id:  data.sell_id,
+  });
+
+  mostrarResultadoRegistro(data, codigo);
+
+  // Toast según resultado
+  if (data.ya_estaba_completo)
+    toast('Producto ya completo ⚠️', data.msg_producto, 'warning');
+  else if (data.producto_completado)
+    toast('¡Producto completado! 🎯', data.msg_producto, 'success');
+  else
+    toast('Escaneo registrado ✔', data.msg_producto, 'success');
+
+  if (data.finalizada_ahora)
+    setTimeout(() => toast('🎉 ¡Ruta Completa!', `Ruta ${data.ruta_id} finalizada`, 'success'), 400);
+
+  renderHistorialSesion();
+  actualizarFilaTabla(codigo, data);
+  actualizarStats();
+}
+
+// ── Mostrar resultado ─────────────────────────────────────────
+function mostrarResultadoError(icon, titulo, sub) {
+  const panel = document.getElementById('cu-result');
+  panel.className = 'cu-result-panel show result-err';
+  document.getElementById('cu-result-icon').textContent = icon;
+  document.getElementById('cu-result-msg').innerHTML    = `${titulo}<small>${sub}</small>`;
+  document.getElementById('cu-result-grid').innerHTML   = '';
+  document.getElementById('cu-result-progress').style.display = 'none';
+}
+
+function mostrarResultadoBusqueda(d) {
+  const panel = document.getElementById('cu-result');
+  panel.className = 'cu-result-panel show result-ok';
+  document.getElementById('cu-result-icon').textContent = '🔍';
+  document.getElementById('cu-result-msg').innerHTML    =
+    `${d.producto}<small>Búsqueda — no se registró escaneo</small>`;
+  _renderResultGrid(d);
+}
+
+function mostrarResultadoRegistro(d, codigo) {
+  const panel = document.getElementById('cu-result');
+  panel.className = `cu-result-panel show ${d.ya_estaba_completo ? 'result-warn' : 'result-ok'}`;
+  const icon = d.ya_estaba_completo ? '⚠️' : d.producto_completado ? '🎯' : '✅';
+  document.getElementById('cu-result-icon').textContent = icon;
+  document.getElementById('cu-result-msg').innerHTML    =
+    `${d.msg_producto}<small>SELL-ID: ${d.sell_id}  ·  ${new Date().toLocaleTimeString('es-CO')}</small>`;
+  _renderResultGrid(d);
+}
+
+function _renderResultGrid(d) {
+  const pct = Math.round((d.actual / Math.max(d.total, 1)) * 100);
+  document.getElementById('cu-result-grid').innerHTML = `
+    <div class="cu-result-field"><div class="lbl">Producto</div><div class="val">${d.producto || '—'}</div></div>
+    <div class="cu-result-field"><div class="lbl">Ruta</div><div class="val mono">${d.ruta_id || '—'}</div></div>
+    ${d.puesto_id ? `<div class="cu-result-field"><div class="lbl">Puesto</div><div class="val">${d.puesto_id}</div></div>` : ''}
+    <div class="cu-result-field"><div class="lbl">Droguería</div><div class="val">${d.drogeria || '—'}</div></div>
+    <div class="cu-result-field"><div class="lbl">Ciudad</div><div class="val">${d.ciudad || '—'}</div></div>
+    <div class="cu-result-field"><div class="lbl">Registrado / Total</div><div class="val">${d.actual ?? '—'} / ${d.total ?? '—'}</div></div>
+  `;
+  const progWrap = document.getElementById('cu-result-progress');
+  progWrap.style.display = 'flex';
+  const fill = document.getElementById('cu-prog-fill');
+  fill.style.width = pct + '%';
+  fill.className   = 'cu-prog-bar-fill' + (pct >= 100 ? '' : pct > 0 ? '' : '');
+  document.getElementById('cu-prog-pct').textContent = pct + '%';
+}
+
+// ── Flash visual ──────────────────────────────────────────────
+function flashInput(tipo) {
+  const input = document.getElementById('cu-input');
+  input.classList.remove('flash-ok','flash-err');
+  void input.offsetWidth; // reflow
+  input.classList.add(`flash-${tipo}`);
+  setTimeout(() => input.classList.remove(`flash-${tipo}`), 800);
+}
+
+function flashBar(tipo) {
+  const bar = document.getElementById('cu-flash');
+  bar.className = `cu-flash cu-flash-${tipo}`;
+  bar.style.opacity = '1';
+  setTimeout(() => { bar.style.opacity = '0'; }, 600);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TABLA DE CÓDIGOS
+// ═══════════════════════════════════════════════════════════════
+
+// Construir datos planos desde RUTAS_DATA
+function buildCodigosPlanos() {
+  const rows = [];
+  Object.entries(RUTAS_DATA).forEach(([rid, ruta]) => {
+    // Ruta clásica
+    (ruta.productos || []).forEach(prod => {
+      if (!prod.codigo_unico) return;
+      const pct = prod.total > 0 ? Math.round((prod.actual / prod.total) * 100) : 0;
+      rows.push({
+        codigo_unico: prod.codigo_unico,
+        sell_id:      prod.sell_id || '',
+        nombre:       prod.nombre  || '',
+        ruta_id:      rid,
+        puesto_id:    null,
+        drogeria:     ruta.drogeria || '',
+        actual:       prod.actual   || 0,
+        total:        prod.total    || 0,
+        pct,
+        estado: pct >= 100 ? 'completo' : pct > 0 ? 'parcial' : 'pendiente',
+      });
+    });
+    // Puestos
+    (ruta.puestos || []).forEach(puesto => {
+      (puesto.productos || []).forEach(prod => {
+        if (!prod.codigo_unico) return;
+        const pct = prod.total > 0 ? Math.round((prod.actual / prod.total) * 100) : 0;
+        rows.push({
+          codigo_unico: prod.codigo_unico,
+          sell_id:      prod.sell_id || '',
+          nombre:       prod.nombre  || '',
+          ruta_id:      rid,
+          puesto_id:    puesto.puesto_id,
+          drogeria:     puesto.drogeria || ruta.drogeria || '',
+          actual:       prod.actual || 0,
+          total:        prod.total  || 0,
+          pct,
+          estado: pct >= 100 ? 'completo' : pct > 0 ? 'parcial' : 'pendiente',
+        });
+      });
+    });
+  });
+  return rows;
+}
+
+let todosLosCodigos = buildCodigosPlanos();
+
+function renderTabla(rows) {
+  const tbody = document.getElementById('cu-tbody');
+  const empty = document.getElementById('cu-tabla-empty');
+
+  document.getElementById('cu-count-visible').textContent = rows.length;
+  document.getElementById('cu-count-total').textContent   = todosLosCodigos.length;
+
+  if (!rows.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = rows.map(r => {
+    const estadoCls = { completo:'cu-estado-completo', parcial:'cu-estado-parcial', pendiente:'cu-estado-pendiente' }[r.estado] || '';
+    const estadoLbl = { completo:'✅ Completo', parcial:'🟡 Parcial', pendiente:'⬜ Pendiente' }[r.estado] || r.estado;
+    const barCls    = r.pct >= 100 ? '' : r.pct > 0 ? 'parcial' : '';
+    return `
+    <tr id="cu-row-${r.codigo_unico}" data-estado="${r.estado}" data-ruta="${r.ruta_id}"
+        data-nombre="${r.nombre.toLowerCase()}" data-codigo="${r.codigo_unico}">
+      <td>
+        <span class="cu-codigo-chip" onclick="copiarCodigo('${r.codigo_unico}')" title="Clic para copiar">
+          ${r.codigo_unico}
+          <span class="copy-icon">📋</span>
+        </span>
+      </td>
+      <td><span class="sell-id">${r.sell_id}</span></td>
+      <td style="font-weight:500;font-size:.82rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+          title="${r.nombre}">${r.nombre}</td>
+      <td><span class="badge badge-orange">${r.ruta_id}</span>
+        ${r.puesto_id ? `<span class="badge badge-gray" style="font-size:.6rem;margin-left:3px;">${r.puesto_id}</span>` : ''}
+      </td>
+      <td style="font-size:.78rem;color:var(--text-3);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+          title="${r.drogeria}">${r.drogeria}</td>
+      <td style="min-width:90px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <div class="cu-mini-bar-wrap">
+            <div class="cu-mini-bar-fill ${barCls}" style="width:${r.pct}%;"></div>
+          </div>
+          <span style="font-size:.7rem;font-family:var(--mono);color:var(--text-4);">${r.actual}/${r.total}</span>
+        </div>
+      </td>
+      <td><span class="cu-estado-badge ${estadoCls}">${estadoLbl}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filtrarTabla() {
+  const q      = document.getElementById('cu-search').value.toLowerCase().trim();
+  const rutaSel= document.getElementById('cu-ruta-sel').value;
+  const estSel = document.getElementById('cu-estado-sel').value;
+
+  const filtrado = todosLosCodigos.filter(r => {
+    const matchQ   = !q || r.codigo_unico.includes(q) || r.nombre.toLowerCase().includes(q)
+                          || r.drogeria.toLowerCase().includes(q);
+    const matchR   = !rutaSel  || r.ruta_id === rutaSel;
+    const matchE   = !estSel   || r.estado  === estSel;
+    return matchQ && matchR && matchE;
+  });
+  renderTabla(filtrado);
+}
+
+function actualizarFilaTabla(codigo, data) {
+  // Actualizar en memoria
+  const row = todosLosCodigos.find(r => r.codigo_unico === codigo);
+  if (row && !data.ya_estaba_completo) {
+    row.actual = data.actual || row.actual + 1;
+    row.pct    = Math.round((row.actual / Math.max(row.total, 1)) * 100);
+    row.estado = row.pct >= 100 ? 'completo' : row.pct > 0 ? 'parcial' : 'pendiente';
+    filtrarTabla();
+
+    // Resaltar fila
+    setTimeout(() => {
+      const tr = document.getElementById(`cu-row-${codigo}`);
+      if (tr) {
+        tr.style.background = 'rgba(16,185,129,.08)';
+        tr.style.transition = 'background 1.5s';
+        setTimeout(() => { tr.style.background = ''; }, 2000);
+        tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }, 100);
+  }
+}
+
+// ── Copiar código al portapapeles ──────────────────────────────
+function copiarCodigo(codigo) {
+  navigator.clipboard.writeText(codigo).then(() => {
+    toast('Copiado', `Código ${codigo} copiado al portapapeles`, 'info');
+  }).catch(() => {
+    // Fallback
+    const el = document.createElement('input');
+    el.value = codigo;
+    document.body.appendChild(el);
+    el.select(); document.execCommand('copy');
+    document.body.removeChild(el);
+    toast('Copiado', `Código ${codigo} copiado`, 'info');
+  });
+  // También manda al campo del escáner
+  const input = document.getElementById('cu-input');
+  input.value = codigo;
+  input.focus();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  HISTORIAL DE SESIÓN
+// ═══════════════════════════════════════════════════════════════
+
+function renderHistorialSesion() {
+  const lista = document.getElementById('cu-hist-lista');
+  if (!sesionEscaneos.length) {
+    lista.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-3);">
+      <div style="font-size:1.8rem;margin-bottom:6px;opacity:.4;">📋</div>
+      <div style="font-size:.82rem;font-weight:600;">Sin escaneos aún</div>
+    </div>`;
+    return;
+  }
+  lista.innerHTML = sesionEscaneos.map(h => {
+    const icons = { ok:'✅', exito:'🎯', warn:'⚠️' };
+    const icon  = icons[h.tipo] || '📦';
+    return `
+    <div class="cu-hist-item">
+      <span class="cu-hist-icon">${icon}</span>
+      <div class="cu-hist-body">
+        <div class="cu-hist-msg">${h.msg}</div>
+        <div class="cu-hist-sub">
+          <span class="sell-id">${h.sell_id}</span>
+          <span>·</span>
+          <span class="badge badge-orange" style="font-size:.6rem;">${h.ruta_id}</span>
+          <span>·</span>
+          <span style="font-family:var(--mono);font-size:.68rem;color:var(--brand-500);">${h.codigo}</span>
+        </div>
+      </div>
+      <span class="cu-hist-time">${h.hora}</span>
+    </div>`;
+  }).join('');
+}
+
+function limpiarHistorialSesion() {
+  sesionEscaneos = [];
+  scanCount      = 0;
+  document.getElementById('scan-count-val').textContent = '0';
+  renderHistorialSesion();
+  toast('Historial limpiado', '', 'info');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  STATS GLOBALES
+// ═══════════════════════════════════════════════════════════════
+
+function actualizarStats() {
+  const total     = todosLosCodigos.length;
+  const completos = todosLosCodigos.filter(r => r.estado === 'completo').length;
+  const parciales = todosLosCodigos.filter(r => r.estado === 'parcial').length;
+  const pend      = todosLosCodigos.filter(r => r.estado === 'pendiente').length;
+
+  document.getElementById('cu-stats-row').innerHTML = `
+    <div class="cu-stat-card brand">
+      <div class="cu-stat-val">${total}</div>
+      <div class="cu-stat-lbl">Códigos registrados</div>
+    </div>
+    <div class="cu-stat-card success">
+      <div class="cu-stat-val">${completos}</div>
+      <div class="cu-stat-lbl">Productos completos</div>
+    </div>
+    <div class="cu-stat-card amber">
+      <div class="cu-stat-val">${parciales}</div>
+      <div class="cu-stat-lbl">Parciales</div>
+    </div>
+    <div class="cu-stat-card gray">
+      <div class="cu-stat-val">${pend}</div>
+      <div class="cu-stat-lbl">Pendientes</div>
+    </div>
+  `;
+}
+
+// ── Exportar CSV de todos los códigos ─────────────────────────
+function exportarCodigosCSV() {
+  const rows = [['Codigo Unico','SELL-ID','Producto','Ruta','Puesto','Drogeria','Actual','Total','Progreso%','Estado']];
+  todosLosCodigos.forEach(r => rows.push([
+    r.codigo_unico, r.sell_id, r.nombre, r.ruta_id,
+    r.puesto_id || '', r.drogeria, r.actual, r.total, r.pct, r.estado
+  ]));
+  const csv  = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = `codigos_unicos_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('CSV exportado', `${todosLosCodigos.length} códigos`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════════
+
+function toast(titulo, msg, type='success') {
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+  t.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span>
+    <div class="toast-body">
+      <div class="toast-title">${titulo}</div>
+      ${msg ? `<div class="toast-msg">${msg}</div>` : ''}
+    </div>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TECLADO
+// ═══════════════════════════════════════════════════════════════
+
+document.getElementById('cu-input').addEventListener('keypress', e => {
+  if (e.key === 'Enter') { e.preventDefault(); escanearCodigo('registrar'); }
+});
+
+// Limitar input a dígitos
+document.getElementById('cu-input').addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g, '').slice(0, 6);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'F3') {
+    e.preventDefault();
+    document.getElementById('cu-input').focus();
+    toast('Escáner activado', 'Campo de escaneo listo', 'info');
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('cu-input').value = '';
+    document.getElementById('cu-result').className = 'cu-result-panel';
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────────────
+(function init() {
+  actualizarStats();
+  renderTabla(todosLosCodigos);
+  document.getElementById('cu-input').focus();
+})();
+</script>
+</body>
+</html>

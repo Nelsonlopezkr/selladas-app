@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{#
+
+#}
+
+{% block title %}Historial de Selladas{% endblock %}
+
+{% block content %}
+
+
+<div id="historial-module">
+
+  <!-- ── Encabezado ───────────────────────────────────────────────────── -->
+  <div class="hs-header">
+    <div class="hs-header__left">
+      <h2 class="hs-title">
+        <span class="hs-title__icon">⬡</span>
+        Historial de Selladas
+      </h2>
+      <div class="hs-badges" id="hs-badges">
+        <span class="hs-badge hs-badge--total">
+          <span class="hs-badge__dot"></span>
+          Total: <strong id="hs-stat-total">—</strong>
+        </span>
+        <span class="hs-badge hs-badge--hoy">
+          <span class="hs-badge__dot"></span>
+          Hoy: <strong id="hs-stat-hoy">—</strong>
+        </span>
+        <span class="hs-badge hs-badge--live" id="hs-live-badge">
+          <span class="hs-badge__dot hs-badge__dot--pulse"></span>
+          En vivo
+        </span>
+      </div>
+    </div>
+    <div class="hs-header__right">
+      <button class="hs-btn hs-btn--ghost" id="hs-btn-refresh" title="Actualizar ahora">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Actualizar
+      </button>
+      <button class="hs-btn hs-btn--primary" id="hs-btn-export" title="Exportar CSV">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Barra de controles ────────────────────────────────────────────── -->
+  <div class="hs-controls">
+    <!-- Búsqueda -->
+    <div class="hs-search-wrap">
+      <svg class="hs-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input
+        id="hs-search"
+        class="hs-input hs-input--search"
+        type="search"
+        placeholder="Buscar ruta, operario, observaciones…"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Filtro estado -->
+    <select id="hs-filtro-estado" class="hs-input hs-input--select">
+      <option value="">Todos los estados</option>
+      <option value="completado">Completado</option>
+      <option value="pendiente">Pendiente</option>
+      <option value="procesado">Procesado</option>
+      <option value="error">Error</option>
+    </select>
+
+    <!-- Fechas -->
+    <input type="date" id="hs-fecha-ini" class="hs-input hs-input--date" title="Desde">
+    <input type="date" id="hs-fecha-fin" class="hs-input hs-input--date" title="Hasta">
+
+    <!-- Por página -->
+    <select id="hs-por-pagina" class="hs-input hs-input--select hs-input--sm">
+      <option value="10">10 / pág.</option>
+      <option value="15" selected>15 / pág.</option>
+      <option value="25">25 / pág.</option>
+      <option value="50">50 / pág.</option>
+    </select>
+  </div>
+
+  <!-- ── Tabla con scroll responsive ──────────────────────────────────── -->
+  <div class="hs-table-outer">
+    <div class="hs-table-scroll" id="hs-table-scroll">
+      <table class="hs-table" id="hs-table">
+        <thead>
+          <tr>
+            <th class="hs-th hs-th--sortable" data-col="id">#
+              <span class="hs-sort-icon" data-col="id"></span>
+            </th>
+            <th class="hs-th hs-th--sortable" data-col="ruta">Ruta
+              <span class="hs-sort-icon" data-col="ruta"></span>
+            </th>
+            <th class="hs-th hs-th--sortable" data-col="operario">Operario
+              <span class="hs-sort-icon" data-col="operario"></span>
+            </th>
+            <th class="hs-th hs-th--sortable" data-col="timestamp">Fecha
+              <span class="hs-sort-icon" data-col="timestamp"></span>
+            </th>
+            <th class="hs-th">Hora</th>
+            <th class="hs-th hs-th--sortable" data-col="estado">Estado
+              <span class="hs-sort-icon" data-col="estado"></span>
+            </th>
+            <th class="hs-th">Observaciones</th>
+            <th class="hs-th hs-th--sortable hs-th--num" data-col="escaneos">Escaneos
+              <span class="hs-sort-icon" data-col="escaneos"></span>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="hs-tbody">
+          <!-- filas renderizadas por JS -->
+        </tbody>
+      </table>
+
+      <!-- Estado vacío / loading / error -->
+      <div id="hs-empty" class="hs-empty d-none">
+        <div class="hs-empty__icon">◈</div>
+        <div class="hs-empty__msg">Sin registros para los filtros seleccionados</div>
+      </div>
+      <div id="hs-loading" class="hs-loading">
+        <div class="hs-spinner"></div>
+        <span>Cargando historial…</span>
+      </div>
+      <div id="hs-error" class="hs-error d-none">
+        <span>⚠ Error al cargar los datos.</span>
+        <button class="hs-btn hs-btn--ghost hs-btn--sm" id="hs-btn-retry">Reintentar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pie: info + paginación ────────────────────────────────────────── -->
+  <div class="hs-footer">
+    <div class="hs-footer__info" id="hs-info">—</div>
+    <nav class="hs-pagination" id="hs-pagination" aria-label="Paginación del historial">
+      <!-- generado por JS -->
+    </nav>
+  </div>
+
+</div><!-- /historial-module -->
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/historial.css') }}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/historial.js') }}"></script>
+{% endblock %}

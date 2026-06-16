@@ -1,0 +1,1103 @@
+{% from 'footer.html' import footer %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin — Coopidrogas</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ── TOPBAR ──────────────────────────────────────────────── -->
+<header class="topbar">
+    <div class="topbar-brand">
+        <div class="brand-icon">💊</div>
+        <span style="font-family:var(--display);font-size:1.05rem;letter-spacing:.05em;">COOPIDROGAS</span>
+        <span class="badge badge-orange" style="font-size:.67rem;">Administrador</span>
+        <span class="brand-pulse"></span>
+    </div>
+    <div class="topbar-actions">
+        <a href="/dashboard" class="btn btn-primary btn-sm">📊 Dashboard</a>
+        <a href="/reportes"  class="btn btn-navy btn-sm">📈 Reportes</a>
+        <a href="/ruta"      class="btn btn-ghost btn-sm">🗺️ Vista Operario</a>
+        <a href="/manual"    class="btn btn-ghost btn-sm">📖 Manual</a>
+        <div style="position:relative;display:inline-block;" id="export-menu-wrap">
+          <button class="btn btn-ghost btn-sm" onclick="toggleExportMenu()">⬇️ Exportar ▾</button>
+          <div id="export-menu" style="display:none;position:absolute;top:100%;right:0;z-index:500;
+               background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);
+               box-shadow:var(--sh-lg);padding:6px;min-width:200px;margin-top:4px;">
+            <a href="/exportar/dashboard.xlsx" class="rep-nav-item" style="font-size:.78rem;">📊 Excel — Dashboard</a>
+            <a href="/exportar/rutas.xlsx"     class="rep-nav-item" style="font-size:.78rem;">📊 Excel — Rutas</a>
+            <a href="/exportar/operarios.xlsx" class="rep-nav-item" style="font-size:.78rem;">📊 Excel — Operarios</a>
+            <a href="/exportar/novedades.xlsx" class="rep-nav-item" style="font-size:.78rem;">📊 Excel — Novedades</a>
+            <a href="/exportar/auditoria.xlsx" class="rep-nav-item" style="font-size:.78rem;">📊 Excel — Auditoría</a>
+            <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+            <a href="/exportar/dashboard.pdf"  class="rep-nav-item" style="font-size:.78rem;">📄 PDF — Dashboard</a>
+            <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+            <a href="/exportar/rutas.csv"      class="rep-nav-item" style="font-size:.78rem;">📋 CSV — Rutas</a>
+            <a href="/exportar/turnos.csv"     class="rep-nav-item" style="font-size:.78rem;">📋 CSV — Turnos</a>
+            <a href="/exportar/operarios.csv"  class="rep-nav-item" style="font-size:.78rem;">📋 CSV — Operarios</a>
+          </div>
+        </div>
+        <button class="dark-toggle" onclick="toggleDark()" title="Cambiar tema"></button>
+        <a href="/logout" class="btn btn-red btn-sm">⏻ Salir</a>
+    </div>
+</header>
+
+<div class="main-wrap">
+<div class="page-content">
+
+    <div class="page-header">
+        <h1>PANEL DE ADMINISTRACIÓN</h1>
+        <p>Gestión de rutas, usuarios, novedades y dashboard · Coopidrogas v5.0 · 2026</p>
+    </div>
+
+    <!-- ── KPI CARDS ──────────────────────────────────────── -->
+    <div class="layout-four" style="margin-bottom:20px;">
+        <div class="kpi-card accent">
+            <div class="kpi-icon">🗺️</div>
+            <div class="kpi-val">{{ rutas|length }}</div>
+            <div class="kpi-lbl">Rutas activas</div>
+        </div>
+        <div class="kpi-card success">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-val">{{ rutas.values()|selectattr('estado','equalto','finalizada')|list|length }}</div>
+            <div class="kpi-lbl">Finalizadas</div>
+        </div>
+        <div class="kpi-card info">
+            <div class="kpi-icon">👥</div>
+            <div class="kpi-val">{{ usuarios|length }}</div>
+            <div class="kpi-lbl">Usuarios</div>
+        </div>
+        <div class="kpi-card danger">
+            <div class="kpi-icon">📋</div>
+            <div class="kpi-val" id="kpi-nov">{{ solicitudes|length }}</div>
+            <div class="kpi-lbl">Novedades</div>
+        </div>
+    </div>
+
+    <!-- ── TABS ───────────────────────────────────────────── -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+        <button class="tab-btn" onclick="showTab('rutas',this)">🗺️ Rutas</button>
+        <button class="tab-btn" onclick="showTab('usuarios',this)">👥 Usuarios</button>
+        <button class="tab-btn" onclick="showTab('solicitudes',this)" style="position:relative;">
+            📋 Novedades
+            <span class="notif-badge" id="badge-sol"></span>
+        </button>
+        <button class="tab-btn" onclick="showTab('auditoria',this)">🔍 Bitácora</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         TAB: DASHBOARD
+    ═══════════════════════════════════════════════════ -->
+    <div id="tab-dashboard" class="tab-content active">
+
+        <!-- KPIs ejecutivos -->
+        <div class="layout-six" style="margin-bottom:18px;">
+            <div class="stat-box yellow">
+                <div class="sval" id="d-escaneos">{{ kpis.escaneos }}</div>
+                <div class="slbl">Escaneos totales</div>
+            </div>
+            <div class="stat-box green">
+                <div class="sval" id="d-cumpl">{{ kpis.cumplimiento }}%</div>
+                <div class="slbl">Cumplimiento</div>
+            </div>
+            <div class="stat-box blue">
+                <div class="sval" id="d-efic">{{ kpis.eficiencia }}%</div>
+                <div class="slbl">Eficiencia</div>
+            </div>
+            <div class="stat-box red">
+                <div class="sval" id="d-err">{{ kpis.errores }}</div>
+                <div class="slbl">Errores</div>
+            </div>
+            <div class="stat-box purple">
+                <div class="sval" id="d-activos">{{ kpis.operarios_activos }}</div>
+                <div class="slbl">Operarios activos</div>
+            </div>
+            <div class="stat-box">
+                <div class="sval" id="d-novpend" style="color:var(--rose-600);">{{ kpis.novedades_pend }}</div>
+                <div class="slbl">Nov. pendientes</div>
+            </div>
+        </div>
+
+        <!-- Barra de actualización automática -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:.77rem;color:var(--text-3);">
+            <span class="brand-pulse" style="flex-shrink:0;"></span>
+            <span>Actualización automática cada 30 segundos</span>
+            <span id="last-update" style="margin-left:auto;font-family:var(--mono);font-size:.7rem;"></span>
+            <button class="btn btn-ghost btn-xs" onclick="actualizarDashboard()">🔄 Ahora</button>
+        </div>
+
+        <div class="layout-two" style="margin-bottom:18px;">
+            <!-- Turnos -->
+            <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span class="card-title">👷 Rendimiento por Turno</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;" id="turnos-container">
+                {% for turno_id, turno in rep_turnos.items() %}
+                <div class="turno-card {{ turno_id }}" id="turno-{{ turno_id }}">
+                    <div class="turno-card-header">
+                        <div class="turno-name">Turno {{ turno.info.nombre }}</div>
+                        <span class="badge {{ turno.info.badge }}">{{ turno.operarios }} operarios</span>
+                    </div>
+                    <div class="turno-stats">
+                        <div class="turno-stat">
+                            <div class="turno-stat-val tc-escaneos-{{ turno_id }}">{{ turno.escaneos }}</div>
+                            <div class="turno-stat-lbl">Escaneos</div>
+                        </div>
+                        <div class="turno-stat">
+                            <div class="turno-stat-val tc-finalizadas-{{ turno_id }}">{{ turno.finalizadas }}</div>
+                            <div class="turno-stat-lbl">Rutas OK</div>
+                        </div>
+                        <div class="turno-stat">
+                            <div class="turno-stat-val tc-errores-{{ turno_id }}" style="color:var(--rose-600);">{{ turno.errores }}</div>
+                            <div class="turno-stat-lbl">Errores</div>
+                        </div>
+                        <div class="turno-stat">
+                            <div class="turno-stat-val tc-rutas-{{ turno_id }}">{{ turno.rutas }}</div>
+                            <div class="turno-stat-lbl">Rutas asig.</div>
+                        </div>
+                    </div>
+                    <div class="turno-eficiencia">
+                        <span style="color:var(--text-3);font-size:.73rem;">Eficiencia del turno</span>
+                        <span class="eficiencia-pct tc-eficiencia-{{ turno_id }}">{{ turno.eficiencia }}%</span>
+                    </div>
+                </div>
+                {% endfor %}
+                </div>
+            </div>
+
+            <!-- Ranking operarios -->
+            <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span class="card-title">🏆 Ranking Operarios</span>
+                </div>
+                <div class="card" style="padding:0;overflow:hidden;" id="ranking-container">
+                {% for op in rep_operarios %}
+                <div class="ranking-row" data-username="{{ op.username }}">
+                    <div class="ranking-pos {% if loop.index==1 %}top1{% elif loop.index==2 %}top2{% elif loop.index==3 %}top3{% endif %}">
+                        {% if loop.index==1 %}🥇{% elif loop.index==2 %}🥈{% elif loop.index==3 %}🥉{% else %}{{ loop.index }}{% endif %}
+                    </div>
+                    <div class="ranking-info">
+                        <div class="ranking-name">{{ op.nombre }}</div>
+                        <div class="ranking-meta">
+                            {{ op.ruta }}
+                            {% if op.turno and op.turno != '–' %}
+                            · <span class="turno-chip turno-{{ op.turno }}">{{ op.turno }}</span>
+                            {% endif %}
+                            · <span class="badge estado-{{ op.estado }}" style="font-size:.62rem;">
+                                {{ op.estado.replace('_',' ') }}
+                              </span>
+                        </div>
+                    </div>
+                    <div class="ranking-bar" style="min-width:80px;">
+                        <div class="progress-wrap" style="height:4px;">
+                            <div class="progress-bar {% if op.eficiencia>=100 %}full{% elif op.eficiencia>=80 %}mid{% endif %}"
+                                 style="width:{{ op.eficiencia }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="ranking-val rk-escaneos-{{ op.username }}">{{ op.escaneos }}</div>
+                </div>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado rutas en tiempo real -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📡 Estado en Tiempo Real — Rutas</span>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                    <a href="/exportar/rutas.csv" class="btn btn-ghost btn-sm">⬇️ Exportar CSV</a>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table id="tabla-live-rutas">
+                    <thead>
+                        <tr>
+                            <th>Ruta</th><th>Estado</th><th>Droguería</th>
+                            <th>Operario</th><th>Escaneos</th><th>Progreso</th>
+                            <th>Errores</th><th>Inicio</th><th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for r_id, r in rutas.items() %}
+                    {% set st = stats_rutas[r_id] %}
+                    <tr id="liverow-{{ r_id }}">
+                        <td><span class="badge badge-orange">{{ r_id }}</span></td>
+                        <td>
+                            <span class="badge estado-{{ st.estado }}" id="live-estado-{{ r_id }}">
+                                <span class="dot-estado dot-{{ st.estado }}"></span>
+                                {% if st.estado=='pendiente' %}Pendiente
+                                {% elif st.estado=='en_proceso' %}En proceso
+                                {% else %}Finalizada{% endif %}
+                            </span>
+                        </td>
+                        <td style="font-size:.82rem;font-weight:500;">{{ r.drogeria }}</td>
+                        <td>
+                            {% if r.usuario %}
+                            <span class="badge badge-blue">{{ r.usuario }}</span>
+                            {% else %}<span class="badge badge-gray">Sin asignar</span>{% endif %}
+                        </td>
+                        <td style="text-align:center;font-family:var(--mono);" id="live-scan-{{ r_id }}">
+                            {{ st.selladas_actual }}<span style="color:var(--text-4);">/{{ st.selladas_total }}</span>
+                        </td>
+                        <td style="min-width:140px;">
+                            <div style="display:flex;align-items:center;gap:7px;">
+                                <div style="flex:1;">
+                                    <div class="progress-wrap" style="height:5px;">
+                                        <div class="progress-bar {% if st.porcentaje>=100 %}full{% elif st.porcentaje>=50 %}mid{% endif %}"
+                                             id="live-bar-{{ r_id }}" style="width:{{ st.porcentaje }}%;"></div>
+                                    </div>
+                                </div>
+                                <span style="font-size:.7rem;font-family:var(--mono);color:var(--text-3);" id="live-pct-{{ r_id }}">{{ st.porcentaje }}%</span>
+                            </div>
+                        </td>
+                        <td id="live-err-{{ r_id }}">
+                            {% if st.errores > 0 %}
+                            <span class="badge badge-red">{{ st.errores }}</span>
+                            {% else %}<span class="badge badge-green">✅</span>{% endif %}
+                        </td>
+                        <td style="font-family:var(--mono);font-size:.73rem;color:var(--text-3);">
+                            {{ r.inicio or '–' }}
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:4px;">
+                                <a href="/ruta/{{ r_id }}" class="btn btn-blue btn-xs">👁️</a>
+                                <a href="/exportar/historial/{{ r_id }}.csv" class="btn btn-ghost btn-xs" title="Exportar historial">⬇️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         TAB: RUTAS
+    ═══════════════════════════════════════════════════ -->
+    <div id="tab-rutas" class="tab-content">
+
+        <!-- Crear ruta -->
+        <div class="card" style="margin-bottom:14px;">
+            <div class="card-header">
+                <span class="card-title">➕ Crear Nueva Ruta</span>
+                <label style="display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text-3);cursor:pointer;">
+                    <input type="checkbox" id="chk-masiva" style="width:auto;"> Ruta masiva ⚡
+                </label>
+            </div>
+            <form id="form-crear-ruta" method="POST" action="/crear_ruta">
+                <input type="hidden" name="es_masiva" id="h-masiva" value="0">
+                <div class="form-row" style="margin-bottom:12px;">
+                    <div class="field">
+                        <label class="field-lbl">ID Ruta</label>
+                        <input name="ruta_id" placeholder="R24" required maxlength="10" style="text-transform:uppercase;">
+                    </div>
+                    <div class="field">
+                        <label class="field-lbl">Planilla</label>
+                        <input name="planilla" placeholder="000251" required>
+                    </div>
+                    <div class="field" style="flex:2;">
+                        <label class="field-lbl">Droguería</label>
+                        <input name="drogeria" placeholder="Nombre de la droguería" required>
+                    </div>
+                    <div class="field" style="flex:2;">
+                        <label class="field-lbl">Dirección</label>
+                        <input name="direccion" placeholder="CR 13 #58-67" required>
+                    </div>
+                    <div class="field">
+                        <label class="field-lbl">Ciudad</label>
+                        <input name="ciudad" placeholder="Bogotá" required>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                        <span style="font-size:.8rem;font-weight:700;color:var(--text);">
+                            📦 Productos
+                            <span class="badge badge-orange" id="badge-cp">0 ítems</span>
+                        </span>
+                        <div style="display:flex;gap:7px;">
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="importarCatalogo()">📋 Catálogo</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="agregarFila()">＋ Agregar</button>
+                        </div>
+                    </div>
+                    <div class="prod-builder" id="prod-builder">
+                        <div class="prod-builder-header">
+                            <div>#</div><div>Nombre del producto</div>
+                            <div style="text-align:center;">Total</div><div></div>
+                        </div>
+                        <div id="prod-rows"></div>
+                    </div>
+                    <p id="msg-empty" style="color:var(--text-3);font-size:.77rem;padding:10px;text-align:center;">
+                        Agrega productos o importa el catálogo predefinido
+                    </p>
+                    <div id="resumen" style="display:none;margin-top:7px;padding:8px 13px;
+                         background:var(--amber-bg);border:1px solid rgba(245,158,11,.25);
+                         border-radius:var(--r-sm);font-size:.79rem;color:var(--amber-600);">
+                        Total de selladas a gestionar: <strong id="total-prev">0</strong>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" class="btn btn-ghost" onclick="resetForm()">Limpiar</button>
+                    <button type="submit" class="btn btn-primary btn-lg">🚀 Crear Ruta</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla rutas -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🗺️ Rutas Registradas</span>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <input type="text" id="buscar-ruta" placeholder="🔍 Buscar ruta…"
+                           oninput="filtrarTablaRutas()" style="width:200px;padding:5px 9px;font-size:.78rem;">
+                    <span class="badge badge-orange">{{ rutas|length }}</span>
+                    <a href="/exportar/rutas.xlsx" class="btn btn-success btn-sm">📊 Excel</a>
+                    <a href="/exportar/rutas.csv"  class="btn btn-ghost btn-sm">📋 CSV</a>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table id="tabla-rutas-admin">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Tipo</th><th>Estado</th><th>Droguería</th>
+                            <th>Ciudad</th><th>Planilla</th><th>Operario</th>
+                            <th>Prods OK</th><th>Progreso</th><th>Errores</th><th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-rutas">
+                    {% for r_id, r in rutas.items() %}
+                    {% set st = stats_rutas[r_id] %}
+                    <tr data-search="{{ r_id }} {{ r.drogeria }} {{ r.ciudad }} {{ r.usuario or '' }}">
+                        <td><span class="badge badge-orange">{{ r_id }}</span></td>
+                        <td>
+                            {% if r.get('es_masiva') %}
+                                <span class="masiva-chip">⚡ Masiva</span>
+                            {% else %}
+                                <span class="badge badge-gray">Normal</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge estado-{{ st.estado }}">
+                                <span class="dot-estado dot-{{ st.estado }}"></span>
+                                {% if st.estado=='pendiente' %}Pendiente
+                                {% elif st.estado=='en_proceso' %}En proceso
+                                {% else %}Finalizada{% endif %}
+                            </span>
+                        </td>
+                        <td><strong style="font-size:.82rem;">{{ r.drogeria }}</strong></td>
+                        <td style="color:var(--text-3);font-size:.78rem;">{{ r.ciudad }}</td>
+                        <td style="font-family:var(--mono);font-size:.75rem;color:var(--text-3);">{{ r.planilla }}</td>
+                        <td>
+                            {% if r.usuario %}
+                                <span class="badge badge-blue">{{ r.usuario }}</span>
+                            {% else %}
+                                <span class="badge badge-gray">Sin asignar</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong style="color:var(--emerald-600);">{{ st.prods_completos }}</strong>
+                            <span style="color:var(--text-3);">/{{ st.total_prods }}</span>
+                        </td>
+                        <td style="min-width:160px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div style="flex:1;">
+                                    <div class="progress-wrap" style="height:5px;">
+                                        <div class="progress-bar
+                                            {% if st.porcentaje>=100 %}full
+                                            {% elif st.porcentaje>=50 %}mid{% endif %}"
+                                            style="width:{{ st.porcentaje }}%;"></div>
+                                    </div>
+                                </div>
+                                <span style="font-size:.7rem;color:var(--text-3);font-family:var(--mono);">
+                                    <strong style="color:{% if st.porcentaje>=100 %}var(--emerald-600){% else %}var(--amber-600){% endif %};">{{ st.porcentaje }}%</strong>
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if st.errores > 0 %}
+                                <span class="badge badge-red">{{ st.errores }}</span>
+                            {% else %}
+                                <span class="badge badge-green">✅</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                                <a href="/ruta/{{ r_id }}" class="btn btn-blue btn-xs">👁️</a>
+                                <button class="btn btn-purple btn-xs" onclick="abrirModalProd('{{ r_id }}')">➕</button>
+                                <a href="/exportar/historial/{{ r_id }}.xlsx" class="btn btn-success btn-xs" title="Excel">📊</a>
+                                <a href="/exportar/historial/{{ r_id }}.csv"  class="btn btn-ghost btn-xs" title="CSV">📋</a>
+                                <a href="/resetear_ruta/{{ r_id }}" class="btn btn-yellow btn-xs"
+                                   onclick="return confirm('¿Resetear ruta {{ r_id }}?')">🔄</a>
+                                <a href="/eliminar_ruta/{{ r_id }}" class="btn btn-red btn-xs"
+                                   onclick="return confirm('¿Eliminar ruta {{ r_id }}?')">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         TAB: USUARIOS
+    ═══════════════════════════════════════════════════ -->
+    <div id="tab-usuarios" class="tab-content">
+        <div class="card" style="margin-bottom:14px;">
+            <div class="card-header"><span class="card-title">➕ Crear Usuario</span></div>
+            <form method="POST" action="/crear_usuario">
+                <div class="form-row">
+                    <div class="field"><label class="field-lbl">Usuario</label>
+                        <input name="username" placeholder="operario7" required></div>
+                    <div class="field"><label class="field-lbl">Nombre completo</label>
+                        <input name="nombre_completo" placeholder="Juan Pérez"></div>
+                    <div class="field"><label class="field-lbl">Contraseña</label>
+                        <input name="password" type="password" placeholder="••••••" required></div>
+                    <div class="field"><label class="field-lbl">Rol</label>
+                        <select name="rol">
+                            <option value="operario">Operario</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="field"><label class="field-lbl">Turno</label>
+                        <select name="turno">
+                            <option value="">Sin turno</option>
+                            {% for t_id, t_info in turnos.items() %}
+                            <option value="{{ t_id }}">{{ t_info.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field" style="align-self:flex-end;min-width:auto;">
+                        <button type="submit" class="btn btn-primary">Crear Usuario</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">👥 Usuarios del Sistema</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="text" id="buscar-usuario" placeholder="🔍 Buscar…"
+                           oninput="filtrarTablaUsuarios()"
+                           style="width:180px;padding:5px 9px;font-size:.78rem;">
+                    <span class="badge badge-blue">{{ usuarios|length }}</span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuario</th><th>Nombre</th><th>Rol</th>
+                            <th>Turno</th><th>Ruta asignada</th><th>Estado</th>
+                            <th>Editar</th><th>Asignar ruta</th><th>Eliminar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-usuarios">
+                    {% for u in usuarios %}
+                    <tr data-search="{{ u.username }} {{ u.get('nombre_completo','') }} {{ u.get('ruta','') }}">
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td style="font-size:.82rem;">{{ u.get('nombre_completo', '–') }}</td>
+                        <td>
+                            {% if u.rol=='admin' %}<span class="badge badge-orange">Admin</span>
+                            {% else %}<span class="badge badge-blue">Operario</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if u.get('turno') %}
+                            <span class="turno-chip turno-{{ u.turno }}">{{ turnos.get(u.turno, {}).get('nombre', u.turno) }}</span>
+                            {% else %}<span class="badge badge-gray">–</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if u.get('ruta') %}<span class="badge badge-green">{{ u.ruta }}</span>
+                            {% else %}<span class="badge badge-gray">Sin asignar</span>{% endif %}
+                        </td>
+                        <td>
+                            
+                            {% if u.get('activo', True) %}<span class="badge badge-green">Activo</span>
+                            {% else %}<span class="badge badge-red">Inactivo</span>{% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="/editar_usuario/{{ u.username }}" style="display:flex;gap:5px;flex-wrap:wrap;">
+                                <input name="password" type="password" placeholder="Nueva clave" style="width:105px;">
+                                <select name="rol" style="width:90px;">
+                                    <option value="admin"    {% if u.rol=='admin'    %}selected{% endif %}>Admin</option>
+                                    <option value="operario" {% if u.rol=='operario' %}selected{% endif %}>Operario</option>
+                                </select>
+                                <select name="turno" style="width:90px;">
+                                    <option value="">Sin turno</option>
+                                    {% for t_id, t_info in turnos.items() %}
+                                    <option value="{{ t_id }}" {% if u.get('turno')==t_id %}selected{% endif %}>{{ t_info.nombre }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select name="activo" style="width:80px;">
+                                    <option value="1" {% if u.get('activo',True) %}selected{% endif %}>Activo</option>
+                                    <option value="0" {% if not u.get('activo',True) %}selected{% endif %}>Inactivo</option>
+                                </select>
+                                <button type="submit" class="btn btn-ghost btn-xs">✏️</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form method="POST" action="/asignar_ruta" style="display:flex;gap:5px;">
+                                <input type="hidden" name="username" value="{{ u.username }}">
+                                <select name="ruta" style="width:90px;">
+                                    <option value="">Sin ruta</option>
+                                    {% for r_id in rutas %}
+                                    <option value="{{ r_id }}" {% if u.get('ruta')==r_id %}selected{% endif %}>{{ r_id }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-green btn-xs">📍</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="/eliminar_usuario/{{ u.username }}" class="btn btn-red btn-xs"
+                               onclick="return confirm('¿Eliminar a {{ u.username }}?')">🗑️</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         TAB: NOVEDADES
+    ═══════════════════════════════════════════════════ -->
+    <div id="tab-solicitudes" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📋 Novedades Reportadas</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="pill active" onclick="filtrarNovedades('todas',this)">Todas</button>
+                    <button class="pill yellow" onclick="filtrarNovedades('pendiente',this)">⏳ Pendientes</button>
+                    <button class="pill green" onclick="filtrarNovedades('aprobada',this)">✅ Aprobadas</button>
+                    <button class="pill red" onclick="filtrarNovedades('rechazada',this)">❌ Rechazadas</button>
+                </div>
+            </div>
+            {% if solicitudes %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha/Hora</th><th>Ruta</th><th>Operario</th>
+                            <th>Tipo</th><th>Observación</th><th>Estado</th>
+                            <th>Resolución Admin</th><th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-novedades">
+                    {% for s in solicitudes|reverse %}
+                    <tr data-estado="{{ s.get('estado','pendiente') }}">
+                        <td style="font-family:var(--mono);font-size:.74rem;color:var(--text-3);">
+                            {{ s.get('fecha','--') }}<br>{{ s.get('hora','--') }}
+                        </td>
+                        <td><span class="badge badge-orange">{{ s.get('ruta_id','--') }}</span></td>
+                        <td style="font-size:.82rem;">{{ s.get('usuario','--') }}</td>
+                        <td>
+                            {% if s.tipo=='no_encontrado' %}<span class="badge badge-yellow">No encontrado</span>
+                            {% elif s.tipo=='dano' %}<span class="badge badge-red">Daño</span>
+                            {% elif s.tipo=='faltante' %}<span class="badge badge-purple">Faltante</span>
+                            {% else %}<span class="badge badge-gray">{{ s.tipo }}</span>{% endif %}
+                        </td>
+                        <td style="max-width:220px;font-size:.78rem;color:var(--text-3);">{{ s.observacion }}</td>
+                        <td>
+                            {% set est = s.get('estado','pendiente') %}
+                            {% if est=='pendiente' %}<span class="badge badge-yellow">⏳ Pendiente</span>
+                            {% elif est=='aprobada' %}<span class="badge badge-green">✅ Aprobada</span>
+                            {% elif est=='rechazada' %}<span class="badge badge-red">❌ Rechazada</span>{% endif %}
+                        </td>
+                        <td style="max-width:180px;font-size:.76rem;">
+                            {% if s.get('admin_nota') %}
+                                <div style="color:var(--text-3);">{{ s.admin_nota }}</div>
+                                {% if s.get('admin_usuario') %}
+                                <div style="color:var(--text-4);font-size:.7rem;margin-top:2px;">
+                                    Por: {{ s.admin_usuario }} · {{ s.get('fecha_resolucion','') }}
+                                </div>{% endif %}
+                            {% else %}<span style="color:var(--text-4);">–</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if s.get('estado','pendiente')=='pendiente' %}
+                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                                <button class="btn btn-green btn-xs" onclick="abrirModalAprobar('{{ s.id }}')">✅</button>
+                                <button class="btn btn-red btn-xs" onclick="abrirModalRechazar('{{ s.id }}')">❌</button>
+                            </div>
+                            {% else %}
+                            <button class="btn btn-ghost btn-xs" onclick="eliminarNovedad('{{ s.id }}')">🗑️</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="color:var(--text-3);padding:32px;text-align:center;font-size:.83rem;">Sin novedades registradas.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         TAB: BITÁCORA DE AUDITORÍA
+    ═══════════════════════════════════════════════════ -->
+    <div id="tab-auditoria" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🔍 Bitácora de Auditoría</span>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <select id="sel-nivel-audit" onchange="filtrarAuditoria()" style="width:110px;padding:5px 8px;font-size:.78rem;">
+                        <option value="">Todos</option>
+                        <option value="info">Info</option>
+                        <option value="warning">Warning</option>
+                        <option value="error">Error</option>
+                    </select>
+                    <input type="text" id="buscar-audit" placeholder="🔍 Buscar…"
+                           oninput="filtrarAuditoria()"
+                           style="width:180px;padding:5px 9px;font-size:.78rem;">
+                    <span class="badge badge-gray" id="badge-audit-count">{{ auditoria|length }} registros</span>
+                </div>
+            </div>
+            <div class="historial-wrap" style="max-height:520px;">
+                <table>
+                    <thead>
+                        <tr><th>Fecha</th><th>Hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th><th>IP</th><th>Nivel</th></tr>
+                    </thead>
+                    <tbody id="tbody-auditoria">
+                    {% for a in auditoria %}
+                    <tr data-nivel="{{ a.nivel }}" data-search="{{ a.usuario }} {{ a.accion }} {{ a.detalle }}">
+                        <td style="font-family:var(--mono);font-size:.72rem;color:var(--text-4);">{{ a.fecha }}</td>
+                        <td style="font-family:var(--mono);font-size:.72rem;color:var(--text-4);">{{ a.hora }}</td>
+                        <td><strong style="font-size:.82rem;">{{ a.usuario }}</strong>
+                            <span class="badge {% if a.rol=='admin' %}badge-orange{% else %}badge-blue{% endif %}" style="font-size:.6rem;">{{ a.rol }}</span>
+                        </td>
+                        <td style="font-family:var(--mono);font-size:.75rem;font-weight:600;color:var(--navy-500);">{{ a.accion }}</td>
+                        <td style="font-size:.78rem;color:var(--text-3);max-width:280px;">{{ a.detalle }}</td>
+                        <td style="font-family:var(--mono);font-size:.7rem;color:var(--text-4);">{{ a.ip }}</td>
+                        <td>
+                            <span class="badge {% if a.nivel=='info' %}badge-blue{% elif a.nivel=='warning' %}badge-yellow{% else %}badge-red{% endif %}">
+                                {{ a.nivel }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /page-content -->
+{{ footer() }}
+</div><!-- /main-wrap -->
+
+<!-- ── MODALES ───────────────────────────────────────────────── -->
+
+<!-- Modal agregar productos -->
+<div class="modal-overlay" id="modal-prod">
+    <div class="modal-box wide">
+        <div class="modal-header">
+            <span class="modal-title">➕ Agregar Productos a <span id="modal-rid" style="color:var(--amber-500);"></span></span>
+            <button class="modal-close" onclick="cerrarModalProd()">✕</button>
+        </div>
+        <div id="modal-filas" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;margin-bottom:12px;"></div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="agregarFilaModal()">＋ Agregar fila</button>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="cerrarModalProd()">Cancelar</button>
+            <button class="btn btn-primary btn-lg" onclick="guardarModalProd()">💾 Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal aprobar novedad -->
+<div class="modal-overlay" id="modal-aprobar">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span class="modal-title">✅ Aprobar Novedad</span>
+            <button class="modal-close" onclick="cerrarModalAprobar()">✕</button>
+        </div>
+        <input type="hidden" id="aprobar-id">
+        <div class="form-group">
+            <label class="field-lbl">Nota de Aprobación (Opcional)</label>
+            <textarea id="aprobar-nota" placeholder="Nota sobre la aprobación..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="cerrarModalAprobar()">Cancelar</button>
+            <button class="btn btn-green btn-lg" onclick="confirmarAprobar()">✅ Aprobar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal rechazar novedad -->
+<div class="modal-overlay" id="modal-rechazar">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span class="modal-title">❌ Rechazar Novedad</span>
+            <button class="modal-close" onclick="cerrarModalRechazar()">✕</button>
+        </div>
+        <input type="hidden" id="rechazar-id">
+        <div class="form-group">
+            <label class="field-lbl">Razón del Rechazo (Obligatorio)</label>
+            <textarea id="rechazar-nota" placeholder="Explica por qué rechazas..." required></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="cerrarModalRechazar()">Cancelar</button>
+            <button class="btn btn-red btn-lg" onclick="confirmarRechazar()">❌ Rechazar</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+<datalist id="cat-list">{% for p in catalogo %}<option value="{{ p }}">{% endfor %}</datalist>
+
+<script>
+const CATALOGO = {{ catalogo | tojson }};
+let rutaModal = null, prodCount = 0;
+
+/* ── EXPORT DROPDOWN MENU */
+function toggleExportMenu() {
+    const m = document.getElementById('export-menu');
+    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('export-menu-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+        const m = document.getElementById('export-menu');
+        if (m) m.style.display = 'none';
+    }
+});
+
+/* ── TEMA */
+function toggleDark() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('coop_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+(function() { if (localStorage.getItem('coop_theme') === 'dark') document.body.classList.add('dark'); })();
+
+/* ── TABS */
+function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+}
+
+/* ── TOAST */
+function toast(titulo, msg, type = 'success') {
+    const c = document.getElementById('toasts');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+    t.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span>
+        <div class="toast-body"><div class="toast-title">${titulo}</div>${msg?`<div class="toast-msg">${msg}</div>`:''}</div>`;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 4500);
+}
+
+/* ── DASHBOARD: ACTUALIZACIÓN AUTOMÁTICA */
+function actualizarDashboard() {
+    fetch('/api/dashboard_data')
+    .then(r => r.json())
+    .then(d => {
+        if (!d.ok) return;
+        const k = d.kpis;
+
+        // KPIs ejecutivos
+        setTxt('d-escaneos', k.escaneos);
+        setTxt('d-cumpl', k.cumplimiento + '%');
+        setTxt('d-efic', k.eficiencia + '%');
+        setTxt('d-err', k.errores);
+        setTxt('d-activos', k.operarios_activos);
+        setTxt('d-novpend', k.novedades_pend);
+
+        // Turnos — actualizar tarjetas por clase CSS
+        Object.entries(d.turnos).forEach(([tid, tv]) => {
+            setByClass(`tc-escaneos-${tid}`, tv.escaneos);
+            setByClass(`tc-finalizadas-${tid}`, tv.finalizadas);
+            setByClass(`tc-errores-${tid}`, tv.errores);
+            setByClass(`tc-rutas-${tid}`, tv.rutas);
+            setByClass(`tc-eficiencia-${tid}`, tv.eficiencia + '%');
+        });
+
+        // Ranking operarios — actualizar CADA fila usando data-username
+        d.operarios.forEach(op => {
+            // Fila del ranking (usa data-username)
+            const row = document.querySelector(`.ranking-row[data-username="${op.username}"]`);
+            if (row) {
+                // Valor de escaneos (última celda .ranking-val con clase específica)
+                const valEl = row.querySelector(`.rk-escaneos-${CSS.escape(op.username)}`);
+                if (valEl) valEl.textContent = op.escaneos;
+
+                // Actualizar meta: ruta y estado
+                const metaEl = row.querySelector('.ranking-meta');
+                if (metaEl) {
+                    const estadoLabel = {
+                        finalizada: 'finalizada', en_proceso: 'en proceso', pendiente: 'pendiente'
+                    }[op.estado] || op.estado.replace('_',' ');
+                    const estadoBadge = op.turno && op.turno !== '–'
+                        ? `· <span class="turno-chip turno-${op.turno}">${op.turno}</span>`
+                        : '';
+                    metaEl.innerHTML = `${op.ruta} ${estadoBadge} · <span class="badge estado-${op.estado}" style="font-size:.62rem;">${estadoLabel}</span>`;
+                }
+
+                // Barra de progreso (eficiencia)
+                const barEl = row.querySelector('.progress-bar');
+                if (barEl) {
+                    barEl.style.width = op.eficiencia + '%';
+                    barEl.className = 'progress-bar' +
+                        (op.eficiencia >= 100 ? ' full' : op.eficiencia >= 80 ? ' mid' : '');
+                }
+            }
+        });
+
+        // Timestamp
+        const now = new Date();
+        setTxt('last-update', 'Último: ' + now.toLocaleTimeString('es-CO'));
+
+        // Badge novedades
+        const b = document.getElementById('badge-sol');
+        const kn = document.getElementById('kpi-nov');
+        if (d.novedades_stats.pendientes > 0) {
+            b.textContent = d.novedades_stats.pendientes;
+            b.classList.add('show');
+        } else {
+            b.classList.remove('show');
+        }
+        if (kn) kn.textContent = d.novedades_stats.total;
+    })
+    .catch(() => {});
+}
+
+/* Actualiza por ID de elemento */
+function setTxt(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+}
+
+/* Actualiza todos los elementos que tengan esa clase CSS */
+function setByClass(cls, val) {
+    document.querySelectorAll('.' + CSS.escape(cls)).forEach(e => e.textContent = val);
+}
+
+// Polling automático cada 30s
+actualizarDashboard();
+setInterval(actualizarDashboard, 30000);
+
+/* ── SOLICITUDES */
+function checkSols() {
+    fetch('/api/solicitudes_pendientes').then(r => r.json()).then(d => {
+        const b   = document.getElementById('badge-sol');
+        const kpi = document.getElementById('kpi-nov');
+        if (d.count > 0) { b.textContent = d.count; b.classList.add('show'); }
+        else              { b.classList.remove('show'); }
+        if (kpi) kpi.textContent = d.count;
+    });
+}
+checkSols();
+setInterval(checkSols, 15000);
+
+/* ── FILTROS */
+function filtrarTablaRutas() {
+    const q = document.getElementById('buscar-ruta').value.toLowerCase();
+    document.querySelectorAll('#tbody-rutas tr').forEach(row => {
+        const txt = (row.dataset.search || '').toLowerCase();
+        row.style.display = txt.includes(q) ? '' : 'none';
+    });
+}
+
+function filtrarTablaUsuarios() {
+    const q = document.getElementById('buscar-usuario').value.toLowerCase();
+    document.querySelectorAll('#tbody-usuarios tr').forEach(row => {
+        const txt = (row.dataset.search || '').toLowerCase();
+        row.style.display = txt.includes(q) ? '' : 'none';
+    });
+}
+
+function filtrarAuditoria() {
+    const nivel = document.getElementById('sel-nivel-audit').value;
+    const q     = document.getElementById('buscar-audit').value.toLowerCase();
+    let vis = 0;
+    document.querySelectorAll('#tbody-auditoria tr').forEach(row => {
+        const matchNivel  = !nivel || row.dataset.nivel === nivel;
+        const matchSearch = !q || (row.dataset.search || '').toLowerCase().includes(q);
+        const show = matchNivel && matchSearch;
+        row.style.display = show ? '' : 'none';
+        if (show) vis++;
+    });
+    const b = document.getElementById('badge-audit-count');
+    if (b) b.textContent = vis + ' registros';
+}
+
+function filtrarNovedades(estado, btn) {
+    document.querySelectorAll('#tbody-novedades tr').forEach(row => {
+        const e = row.dataset.estado || 'pendiente';
+        row.style.display = (estado === 'todas' || e === estado) ? '' : 'none';
+    });
+    // Actualizar pills activos
+    document.querySelectorAll('#tab-solicitudes .pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+}
+
+/* ── MASIVA TOGGLE */
+document.getElementById('chk-masiva').addEventListener('change', function() {
+    document.getElementById('h-masiva').value = this.checked ? '1' : '0';
+});
+
+/* ── BUILDER DE PRODUCTOS */
+function agregarFila() {
+    prodCount++;
+    const rows = document.getElementById('prod-rows');
+    document.getElementById('msg-empty').style.display = 'none';
+    const row = document.createElement('div'); row.className = 'prod-row';
+    const num = document.createElement('div'); num.className = 'num'; num.textContent = rows.children.length + 1;
+    const nc = document.createElement('div'); nc.style.cssText = 'border-left:1px solid var(--border);padding:0;';
+    const ni = document.createElement('input'); ni.name='prod_nombre[]'; ni.placeholder='Nombre del producto...'; ni.list='cat-list'; ni.required=true;
+    ni.addEventListener('input', actualizarResumen); nc.appendChild(ni);
+    const tc = document.createElement('div'); tc.style.cssText = 'border-left:1px solid var(--border);padding:0;';
+    const ti = document.createElement('input'); ti.name='prod_total[]'; ti.type='number'; ti.min='1'; ti.value='2'; ti.style.textAlign='center';
+    ti.addEventListener('input', actualizarResumen); tc.appendChild(ti);
+    const dc = document.createElement('div'); dc.style.cssText = 'border-left:1px solid var(--border);padding:0;';
+    const db = document.createElement('button'); db.type='button'; db.className='del-btn'; db.innerHTML='✕';
+    db.onclick = () => { row.remove(); actualizarResumen(); renumerar(); }; dc.appendChild(db);
+    row.appendChild(num); row.appendChild(nc); row.appendChild(tc); row.appendChild(dc);
+    rows.appendChild(row); actualizarResumen(); ni.focus();
+}
+
+function renumerar() {
+    document.querySelectorAll('#prod-rows .prod-row .num').forEach((el, i) => el.textContent = i+1);
+}
+
+function actualizarResumen() {
+    const ns = document.querySelectorAll('#prod-rows input[name="prod_nombre[]"]');
+    const ts = document.querySelectorAll('#prod-rows input[name="prod_total[]"]');
+    let suma=0, count=0;
+    ts.forEach(i => suma += parseInt(i.value||0));
+    ns.forEach(i => { if(i.value.trim()) count++; });
+    document.getElementById('badge-cp').textContent = `${count} ítem${count!==1?'s':''}`;
+    const res = document.getElementById('resumen');
+    if (count > 0) {
+        res.style.display='block'; document.getElementById('total-prev').textContent=suma;
+        document.getElementById('msg-empty').style.display='none';
+    } else {
+        res.style.display='none'; document.getElementById('msg-empty').style.display='block';
+    }
+}
+
+function importarCatalogo() {
+    document.getElementById('prod-rows').innerHTML=''; prodCount=0;
+    CATALOGO.forEach(n => { agregarFila(); const ns=document.querySelectorAll('#prod-rows input[name="prod_nombre[]"]'); ns[ns.length-1].value=n; });
+    actualizarResumen(); toast('Catálogo Importado', `${CATALOGO.length} productos cargados`, 'info');
+}
+
+function resetForm() {
+    document.getElementById('form-crear-ruta').reset();
+    document.getElementById('prod-rows').innerHTML=''; prodCount=0; actualizarResumen();
+}
+
+document.getElementById('form-crear-ruta').addEventListener('submit', function(e) {
+    const ns = document.querySelectorAll('#prod-rows input[name="prod_nombre[]"]');
+    let vacios=0; ns.forEach(i => { if(!i.value.trim()) vacios++; });
+    if (vacios>0 && ns.length>0) { e.preventDefault(); toast('Campos vacíos','Completa o elimina filas vacías','warning'); }
+});
+
+/* ── MODAL PRODS */
+function abrirModalProd(rid) {
+    rutaModal=rid; document.getElementById('modal-rid').textContent=rid;
+    document.getElementById('modal-filas').innerHTML=''; agregarFilaModal();
+    document.getElementById('modal-prod').classList.add('open');
+}
+function cerrarModalProd() { document.getElementById('modal-prod').classList.remove('open'); rutaModal=null; }
+function agregarFilaModal() {
+    const c = document.getElementById('modal-filas');
+    const row = document.createElement('div'); row.style.cssText='display:grid;grid-template-columns:1fr 90px 32px;gap:8px;align-items:center;';
+    const ni = document.createElement('input'); ni.placeholder='Producto...'; ni.list='cat-list';
+    const ti = document.createElement('input'); ti.type='number'; ti.min='1'; ti.value='2'; ti.style.textAlign='center';
+    const db = document.createElement('button'); db.type='button'; db.className='btn btn-red btn-xs'; db.textContent='✕';
+    db.onclick = () => row.remove();
+    row.appendChild(ni); row.appendChild(ti); row.appendChild(db); c.appendChild(row); ni.focus();
+}
+function guardarModalProd() {
+    if (!rutaModal) return;
+    const rows = document.getElementById('modal-filas').children;
+    const payload=[]; let err=false;
+    Array.from(rows).forEach(row => {
+        const ins=row.querySelectorAll('input');
+        const nombre=ins[0].value.trim();
+        const total=parseInt(ins[1].value)||1;
+        if (!nombre) { err=true; return; }
+        payload.push({ nombre, total });
+    });
+    if (err)            { toast('Campos vacíos','Completa todos los nombres','warning'); return; }
+    if (!payload.length){ toast('Sin productos','Agrega al menos uno','warning'); return; }
+    fetch(`/agregar_productos/${rutaModal}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ productos: payload }),
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.ok) { toast('Productos Agregados',`${d.agregados} añadidos a ${rutaModal}`,'success'); cerrarModalProd(); setTimeout(() => location.reload(), 1200); }
+        else toast('Error',d.error||'No se pudo agregar','error');
+    })
+    .catch(() => toast('Error de conexión','Intenta nuevamente','error'));
+}
+
+/* ── NOVEDADES */
+function abrirModalAprobar(id) {
+    document.getElementById('aprobar-id').value=id;
+    document.getElementById('aprobar-nota').value='';
+    document.getElementById('modal-aprobar').classList.add('open');
+}
+function cerrarModalAprobar() { document.getElementById('modal-aprobar').classList.remove('open'); }
+function confirmarAprobar() {
+    const id   = document.getElementById('aprobar-id').value;
+    const nota = document.getElementById('aprobar-nota').value.trim();
+    fetch(`/api/aprobar_novedad/${id}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ nota: nota||'Aprobada por administrador' })
+    })
+    .then(r=>r.json()).then(d=>{
+        if (d.ok){ toast('Novedad Aprobada',d.mensaje,'success'); cerrarModalAprobar(); setTimeout(()=>location.reload(),800); }
+        else toast('Error',d.error,'error');
+    }).catch(()=>toast('Error de conexión','','error'));
+}
+
+function abrirModalRechazar(id) {
+    document.getElementById('rechazar-id').value=id;
+    document.getElementById('rechazar-nota').value='';
+    document.getElementById('modal-rechazar').classList.add('open');
+}
+function cerrarModalRechazar() { document.getElementById('modal-rechazar').classList.remove('open'); }
+function confirmarRechazar() {
+    const id   = document.getElementById('rechazar-id').value;
+    const nota = document.getElementById('rechazar-nota').value.trim();
+    if (!nota){ toast('Campo requerido','Escribe la razón del rechazo','warning'); return; }
+    fetch(`/api/rechazar_novedad/${id}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ nota })
+    })
+    .then(r=>r.json()).then(d=>{
+        if (d.ok){ toast('Novedad Rechazada',d.mensaje,'info'); cerrarModalRechazar(); setTimeout(()=>location.reload(),800); }
+        else toast('Error',d.error,'error');
+    }).catch(()=>toast('Error de conexión','','error'));
+}
+
+function eliminarNovedad(id) {
+    if (!confirm('¿Eliminar esta novedad?')) return;
+    fetch(`/api/eliminar_novedad/${id}`,{method:'POST'})
+    .then(r=>r.json()).then(d=>{
+        if (d.ok){ toast('Eliminada','','info'); setTimeout(()=>location.reload(),600); }
+        else toast('Error',d.error,'error');
+    }).catch(()=>toast('Error de conexión','','error'));
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key==='Escape') {
+        cerrarModalProd(); cerrarModalAprobar(); cerrarModalRechazar();
+    }
+});
+</script>
+</body>
+</html>

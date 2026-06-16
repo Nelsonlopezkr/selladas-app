@@ -1,0 +1,854 @@
+{% from 'footer.html' import footer %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Reportes — Coopidrogas</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══ REPORTES ════════════════════════════════════════════════ */
+.rep-sidebar {
+  width:240px; flex-shrink:0;
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:16px; height:fit-content;
+  position:sticky; top:76px;
+}
+.rep-sidebar-title {
+  font-size:.7rem; font-weight:700; color:var(--text-3);
+  text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px;
+}
+.rep-nav-item {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 10px; border-radius:var(--r-sm); cursor:pointer;
+  font-size:.81rem; font-weight:600; color:var(--text-3);
+  transition:all var(--tx); border:none; background:none;
+  width:100%; font-family:var(--font); text-align:left;
+}
+.rep-nav-item:hover { background:var(--bg-hover); color:var(--text); }
+.rep-nav-item.active { background:var(--amber-bg); color:var(--amber-600); }
+.rep-nav-item .icon { font-size:1rem; }
+
+.rep-main { flex:1; min-width:0; }
+
+.rep-section { display:none; animation:fade-up .22s ease both; }
+.rep-section.active { display:block; }
+
+/* Filtros de reporte */
+.rep-filters {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:16px 20px; margin-bottom:16px;
+  display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;
+}
+.rep-filter-group { display:flex; flex-direction:column; gap:5px; }
+.rep-filter-group label { font-size:.68rem; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:.07em; }
+.rep-filter-group select,
+.rep-filter-group input {
+  width:auto; min-width:130px; padding:7px 10px; font-size:.8rem;
+}
+
+/* Tabla de reporte */
+.rep-table-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--sh-xs);
+}
+.rep-table-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px; border-bottom:1px solid var(--border);
+}
+.rep-chart-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:20px; box-shadow:var(--sh-xs);
+  margin-bottom:16px;
+}
+
+/* Resumen tarjetas */
+.rep-summary-row {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:10px; margin-bottom:16px;
+}
+.rep-summary-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:16px; text-align:center;
+  box-shadow:var(--sh-xs);
+}
+.rep-summary-val { font-family:var(--display); font-size:2rem; line-height:1; }
+.rep-summary-lbl { font-size:.67rem; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.07em; margin-top:4px; }
+
+/* Ranking */
+.ranking-extended {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-lg); overflow:hidden;
+}
+.re-row {
+  display:grid; grid-template-columns:32px 1fr 90px 90px 90px 80px;
+  padding:11px 16px; border-bottom:1px solid var(--border);
+  align-items:center; transition:background var(--tx); gap:10px;
+}
+.re-row:hover { background:var(--bg-hover); }
+.re-row:last-child { border-bottom:none; }
+.re-row.header {
+  background:var(--navy-100); border-bottom:2px solid rgba(59,108,199,.15);
+  font-size:.68rem; font-weight:700; color:var(--navy-500);
+  text-transform:uppercase; letter-spacing:.06em;
+}
+body.dark .re-row.header { background:rgba(59,108,199,.08); color:var(--navy-200); }
+.re-pos { font-family:var(--display); font-size:1.1rem; color:var(--text-4); text-align:center; }
+.re-pos.gold   { color:var(--amber-500); }
+.re-pos.silver { color:var(--text-3); }
+.re-pos.bronze { color:var(--amber-600); }
+.re-name { font-size:.82rem; font-weight:600; }
+.re-meta { font-size:.7rem; color:var(--text-3); margin-top:2px; }
+.re-val  { font-family:var(--mono); font-size:.82rem; font-weight:700; text-align:center; }
+.re-bar  { }
+
+/* Novedades tabla */
+.nov-tipo-badge { display:inline-flex; align-items:center; gap:4px; }
+
+@media(max-width:900px){
+  .rep-layout { flex-direction:column; }
+  .rep-sidebar { width:100%; position:static; }
+  .rep-summary-row { grid-template-columns:repeat(2,1fr); }
+  .re-row { grid-template-columns:28px 1fr 70px 70px; }
+  .re-row > *:nth-child(5),
+  .re-row > *:nth-child(6) { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOPBAR ─────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-icon">💊</div>
+    <span style="font-family:var(--display);font-size:1.05rem;letter-spacing:.05em;">COOPIDROGAS</span>
+    <span class="badge badge-orange">Reportes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="/admin"     class="btn btn-ghost btn-sm">⚙️ Admin</a>
+    <a href="/dashboard" class="btn btn-ghost btn-sm">📊 Dashboard</a>
+    <a href="/reportes"  class="btn btn-navy btn-sm">📈 Reportes</a>
+    <button class="dark-toggle" onclick="toggleDark()"></button>
+    <a href="/logout" class="btn btn-ghost btn-sm">⏻ Salir</a>
+  </div>
+</header>
+
+<div class="main-wrap">
+<div class="page-content">
+
+  <div class="page-header">
+    <h1>CENTRO DE REPORTES</h1>
+    <p>Análisis operativo completo · Turnos, operarios, rutas, novedades · Coopidrogas v2.0</p>
+  </div>
+
+  <div style="display:flex;gap:16px;align-items:flex-start;" class="rep-layout">
+
+    <!-- ── SIDEBAR ──────────────────────────────────────────── -->
+    <div class="rep-sidebar">
+      <div class="rep-sidebar-title">📊 Secciones</div>
+      <button class="rep-nav-item active" onclick="showRep('resumen',this)">
+        <span class="icon">🏠</span> Resumen General
+      </button>
+      <button class="rep-nav-item" onclick="showRep('turnos',this)">
+        <span class="icon">⏱️</span> Por Turno
+      </button>
+      <button class="rep-nav-item" onclick="showRep('operarios',this)">
+        <span class="icon">👷</span> Por Operario
+      </button>
+      <button class="rep-nav-item" onclick="showRep('rutas',this)">
+        <span class="icon">🗺️</span> Por Ruta
+      </button>
+      <button class="rep-nav-item" onclick="showRep('novedades',this)">
+        <span class="icon">📋</span> Novedades
+      </button>
+      <button class="rep-nav-item" onclick="showRep('comparativa',this)">
+        <span class="icon">📊</span> Comparativa
+      </button>
+
+      <div class="rep-sidebar-title" style="margin-top:20px;">⬇️ Exportar</div>
+      <a href="/exportar/rutas.xlsx"     class="rep-nav-item">📊 Excel Rutas</a>
+      <a href="/exportar/operarios.xlsx" class="rep-nav-item">📊 Excel Operarios</a>
+      <a href="/exportar/novedades.xlsx" class="rep-nav-item">📊 Excel Novedades</a>
+      <a href="/exportar/dashboard.xlsx" class="rep-nav-item">📊 Excel Dashboard</a>
+      <a href="/exportar/dashboard.pdf"  class="rep-nav-item">📄 PDF Dashboard</a>
+      <a href="/exportar/rutas.csv"      class="rep-nav-item">📋 CSV Rutas</a>
+      <a href="/exportar/turnos.csv"     class="rep-nav-item">📋 CSV Turnos</a>
+      <a href="/exportar/operarios.csv"  class="rep-nav-item">📋 CSV Operarios</a>
+
+      <div class="rep-sidebar-title" style="margin-top:20px;">⚡ Acciones</div>
+      <button class="rep-nav-item" onclick="imprimirReporte()">
+        <span class="icon">🖨️</span> Imprimir
+      </button>
+    </div>
+
+    <!-- ── CONTENIDO ─────────────────────────────────────────── -->
+    <div class="rep-main">
+
+      <!-- ════════════════════════════════════════════════════
+           RESUMEN GENERAL
+      ════════════════════════════════════════════════════ -->
+      <div id="rep-resumen" class="rep-section active">
+        <div class="rep-summary-row">
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--amber-500);">{{ kpis.escaneos }}</div>
+            <div class="rep-summary-lbl">Total Escaneos</div>
+          </div>
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--emerald-500);">{{ kpis.cumplimiento }}%</div>
+            <div class="rep-summary-lbl">Cumplimiento</div>
+          </div>
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--navy-400);">{{ kpis.eficiencia }}%</div>
+            <div class="rep-summary-lbl">Eficiencia</div>
+          </div>
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--rose-500);">{{ kpis.errores }}</div>
+            <div class="rep-summary-lbl">Errores</div>
+          </div>
+        </div>
+
+        <div class="rep-chart-card">
+          <div style="font-weight:700;font-size:.86rem;margin-bottom:16px;color:var(--text);">
+            📊 Desempeño Global por Turno
+          </div>
+          <div style="height:220px;">
+            <canvas id="rpt-chart-global"></canvas>
+          </div>
+        </div>
+
+        <div class="layout-two">
+          <div class="rep-chart-card">
+            <div style="font-weight:700;font-size:.86rem;margin-bottom:16px;color:var(--text);">
+              🗺️ Rutas por Estado
+            </div>
+            <div style="height:200px;">
+              <canvas id="rpt-chart-estados"></canvas>
+            </div>
+          </div>
+          <div class="rep-chart-card">
+            <div style="font-weight:700;font-size:.86rem;margin-bottom:16px;color:var(--text);">
+              📋 Novedades por Tipo
+            </div>
+            <div style="height:200px;">
+              <canvas id="rpt-chart-novs"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════════════════
+           POR TURNO
+      ════════════════════════════════════════════════════ -->
+      <div id="rep-turnos" class="rep-section">
+        {% for tid, t in rep_turnos.items() %}
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:12px;height:36px;border-radius:3px;
+                background:{% if tid=='henry' %}var(--turno-henry){% elif tid=='german' %}var(--turno-german){% else %}var(--turno-jhonny){% endif %};"></div>
+              <div>
+                <div class="card-title" style="font-family:var(--display);font-size:1.2rem;letter-spacing:.04em;">
+                  TURNO {{ t.info.nombre|upper }}
+                </div>
+                <div style="font-size:.72rem;color:var(--text-3);">{{ t.operarios }} operarios · {{ t.rutas }} rutas asignadas</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <span class="badge {{ t.info.badge }}">{{ t.info.nombre }}</span>
+            </div>
+          </div>
+
+          <div class="layout-six" style="margin-bottom:16px;">
+            <div class="stat-box yellow"><div class="sval">{{ t.escaneos }}</div><div class="slbl">Escaneos</div></div>
+            <div class="stat-box green"><div class="sval">{{ t.finalizadas }}</div><div class="slbl">Finalizadas</div></div>
+            <div class="stat-box"><div class="sval" style="color:var(--text-3);">{{ t.pendientes }}</div><div class="slbl">Pendientes</div></div>
+            <div class="stat-box blue"><div class="sval">{{ t.en_proceso }}</div><div class="slbl">En proceso</div></div>
+            <div class="stat-box red"><div class="sval">{{ t.errores }}</div><div class="slbl">Errores</div></div>
+            <div class="stat-box green"><div class="sval">{{ t.eficiencia }}%</div><div class="slbl">Eficiencia</div></div>
+          </div>
+
+          <!-- Operarios de este turno -->
+          <div style="font-size:.78rem;font-weight:700;color:var(--text-3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;">
+            👷 Operarios del turno
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Operario</th><th>Cargo</th><th>Ruta</th><th>Escaneos</th><th>Errores</th><th>Novedades</th><th>Eficiencia</th><th>Estado</th></tr>
+              </thead>
+              <tbody>
+              {% for op in rep_operarios if op.turno == tid %}
+              <tr>
+                <td>
+                  <div style="font-size:.82rem;font-weight:600;">{{ op.nombre }}</div>
+                  <div style="font-size:.7rem;color:var(--text-3);">{{ op.username }}</div>
+                </td>
+                <td style="font-size:.78rem;color:var(--text-3);">{{ op.cargo }}</td>
+                <td><span class="badge badge-orange">{{ op.ruta }}</span></td>
+                <td style="text-align:center;font-family:var(--mono);font-weight:700;color:var(--amber-600);">{{ op.escaneos }}</td>
+                <td style="text-align:center;">
+                  {% if op.errores > 0 %}<span class="badge badge-red">{{ op.errores }}</span>
+                  {% else %}<span class="badge badge-green">✅</span>{% endif %}
+                </td>
+                <td style="text-align:center;">
+                  {% if op.novedades > 0 %}<span class="badge badge-yellow">{{ op.novedades }}</span>
+                  {% else %}<span class="badge badge-gray">0</span>{% endif %}
+                </td>
+                <td style="min-width:100px;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <div style="flex:1;"><div class="progress-wrap" style="height:4px;">
+                      <div class="progress-bar {% if op.eficiencia>=95 %}full{% elif op.eficiencia>=80 %}mid{% endif %}" style="width:{{ op.eficiencia }}%;"></div>
+                    </div></div>
+                    <span style="font-size:.7rem;font-family:var(--mono);color:var(--text-3);">{{ op.eficiencia }}%</span>
+                  </div>
+                </td>
+                <td><span class="badge estado-{{ op.estado }}">{{ op.estado.replace('_',' ') }}</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:20px;">Sin operarios en este turno</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ════════════════════════════════════════════════════
+           POR OPERARIO (ranking extendido)
+      ════════════════════════════════════════════════════ -->
+      <div id="rep-operarios" class="rep-section">
+
+        <!-- Filtros -->
+        <div class="rep-filters">
+          <div class="rep-filter-group">
+            <label>Turno</label>
+            <select id="filt-turno-op" onchange="filtrarOperarios()">
+              <option value="">Todos</option>
+              {% for tid, t in turnos.items() %}
+              <option value="{{ tid }}">{{ t.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="rep-filter-group">
+            <label>Estado</label>
+            <select id="filt-estado-op" onchange="filtrarOperarios()">
+              <option value="">Todos</option>
+              <option value="finalizada">Finalizada</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="sin ruta">Sin ruta</option>
+            </select>
+          </div>
+          <div class="rep-filter-group">
+            <label>Buscar</label>
+            <input type="text" id="filt-buscar-op" oninput="filtrarOperarios()" placeholder="Nombre o usuario…">
+          </div>
+        </div>
+
+        <div class="ranking-extended">
+          <div class="re-row header">
+            <div>#</div><div>Operario</div>
+            <div style="text-align:center;">Escaneos</div>
+            <div style="text-align:center;">Eficiencia</div>
+            <div style="text-align:center;">Errores</div>
+            <div style="text-align:center;">Novedades</div>
+          </div>
+          <div id="tbody-rep-op">
+          {% for op in rep_operarios %}
+          {% set t = turnos.get(op.turno, {}) %}
+          <div class="re-row" data-turno="{{ op.turno }}" data-estado="{{ op.estado }}"
+               data-search="{{ op.username }} {{ op.nombre }} {{ op.ruta }}">
+            <div class="re-pos {% if loop.index==1 %}gold{% elif loop.index==2 %}silver{% elif loop.index==3 %}bronze{% endif %}">
+              {% if loop.index==1 %}🥇{% elif loop.index==2 %}🥈{% elif loop.index==3 %}🥉{% else %}{{ loop.index }}{% endif %}
+            </div>
+            <div>
+              <div class="re-name">{{ op.nombre }}</div>
+              <div class="re-meta">
+                <span>{{ op.username }}</span> ·
+                <span class="badge badge-orange" style="font-size:.6rem;">{{ op.ruta }}</span>
+                {% if op.turno and op.turno != '–' %}
+                · <span class="turno-chip turno-{{ op.turno }}" style="font-size:.6rem;padding:1px 6px;">{{ t.get('nombre','') }}</span>
+                {% endif %}
+              </div>
+              <div style="margin-top:4px;">
+                <div class="progress-wrap" style="height:3px;">
+                  <div class="progress-bar {% if op.cumplimiento>=100 %}full{% elif op.cumplimiento>=70 %}mid{% endif %}"
+                       style="width:{{ op.cumplimiento }}%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="re-val" style="color:var(--amber-500);">{{ op.escaneos }}</div>
+            <div class="re-val" style="color:{% if op.eficiencia>=95 %}var(--emerald-600){% elif op.eficiencia>=80 %}var(--amber-600){% else %}var(--rose-600){% endif %};">
+              {{ op.eficiencia }}%
+            </div>
+            <div class="re-val">
+              {% if op.errores > 0 %}<span class="badge badge-red">{{ op.errores }}</span>
+              {% else %}<span class="badge badge-green">0</span>{% endif %}
+            </div>
+            <div class="re-val">
+              {% if op.novedades > 0 %}<span class="badge badge-yellow">{{ op.novedades }}</span>
+              {% else %}<span class="badge badge-gray">0</span>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════════════════
+           POR RUTA
+      ════════════════════════════════════════════════════ -->
+      <div id="rep-rutas" class="rep-section">
+        <!-- Filtros -->
+        <div class="rep-filters">
+          <div class="rep-filter-group">
+            <label>Estado</label>
+            <select id="filt-estado-ruta" onchange="filtrarRutas()">
+              <option value="">Todas</option>
+              <option value="finalizada">Finalizadas</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="pendiente">Pendientes</option>
+            </select>
+          </div>
+          <div class="rep-filter-group">
+            <label>Turno operario</label>
+            <select id="filt-turno-ruta" onchange="filtrarRutas()">
+              <option value="">Todos</option>
+              {% for tid, t in turnos.items() %}
+              <option value="{{ tid }}">{{ t.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="rep-filter-group">
+            <label>Buscar</label>
+            <input type="text" id="filt-buscar-ruta" oninput="filtrarRutas()" placeholder="Ruta, droguería…">
+          </div>
+        </div>
+
+        <div class="rep-table-card">
+          <div class="rep-table-header">
+            <span class="card-title">🗺️ Detalle de Rutas</span>
+            <div style="display:flex;gap:6px;">
+              <a href="/exportar/rutas.xlsx" class="btn btn-success btn-sm">📊 Excel</a>
+              <a href="/exportar/rutas.csv"  class="btn btn-ghost btn-sm">📋 CSV</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Droguería</th><th>Ciudad</th><th>Operario</th><th>Turno</th>
+                    <th>Estado</th><th>Escaneos</th><th>Progreso</th><th>Errores</th><th>Duración</th></tr>
+              </thead>
+              <tbody id="tbody-rep-rutas">
+              {% for rid, r in rutas.items() %}
+              {% set pct = ((r.selladas_actual/r.selladas_total)*100)|round(1) if r.selladas_total>0 else 0 %}
+              {% set est = r.estado %}
+              {% set u_op = usuarios|selectattr('username','equalto',r.usuario or '')|first|default({}) %}
+              {% set t_id = u_op.get('turno','') %}
+              {% set t_info = turnos.get(t_id, {}) %}
+              <tr data-estado="{{ est }}" data-turno="{{ t_id }}"
+                  data-search="{{ rid }} {{ r.drogeria }} {{ r.ciudad }} {{ r.usuario or '' }}">
+                <td><span class="badge badge-orange">{{ rid }}</span></td>
+                <td style="font-size:.82rem;font-weight:500;">{{ r.drogeria }}</td>
+                <td style="font-size:.78rem;color:var(--text-3);">{{ r.ciudad }}</td>
+                <td>
+                  {% if r.usuario %}<span class="badge badge-blue">{{ r.usuario }}</span>
+                  {% else %}<span class="badge badge-gray">–</span>{% endif %}
+                </td>
+                <td>
+                  {% if t_id %}<span class="turno-chip turno-{{ t_id }}">{{ t_info.get('nombre','') }}</span>
+                  {% else %}<span class="badge badge-gray">–</span>{% endif %}
+                </td>
+                <td>
+                  <span class="badge estado-{{ est }}">
+                    <span class="dot-estado dot-{{ est }}"></span>
+                    {{ {'pendiente':'Pendiente','en_proceso':'En proceso','finalizada':'Finalizada'}.get(est,est) }}
+                  </span>
+                </td>
+                <td style="text-align:center;font-family:var(--mono);">
+                  {{ r.selladas_actual }}<span style="color:var(--text-4);">/{{ r.selladas_total }}</span>
+                </td>
+                <td style="min-width:130px;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <div style="flex:1;"><div class="progress-wrap" style="height:5px;">
+                      <div class="progress-bar {% if pct>=100 %}full{% elif pct>=50 %}mid{% endif %}" style="width:{{ pct }}%;"></div>
+                    </div></div>
+                    <span style="font-size:.7rem;font-family:var(--mono);
+                      color:{% if pct>=100 %}var(--emerald-600){% else %}var(--amber-600){% endif %};">{{ pct }}%</span>
+                  </div>
+                </td>
+                <td style="text-align:center;">
+                  {% if r.errores > 0 %}<span class="badge badge-red">{{ r.errores }}</span>
+                  {% else %}<span class="badge badge-green">✅</span>{% endif %}
+                </td>
+                <td style="font-family:var(--mono);font-size:.73rem;color:var(--text-3);">
+                  {{ r.duracion or '–' }}
+                </td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════════════════
+           NOVEDADES
+      ════════════════════════════════════════════════════ -->
+      <div id="rep-novedades" class="rep-section">
+        <div class="rep-summary-row">
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--text);">{{ nov_stats.total }}</div>
+            <div class="rep-summary-lbl">Total Novedades</div>
+          </div>
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--amber-600);">{{ nov_stats.pendientes }}</div>
+            <div class="rep-summary-lbl">Pendientes</div>
+          </div>
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--emerald-600);">{{ nov_stats.aprobadas }}</div>
+            <div class="rep-summary-lbl">Aprobadas</div>
+          </div>
+          <div class="rep-summary-card">
+            <div class="rep-summary-val" style="color:var(--rose-600);">{{ nov_stats.rechazadas }}</div>
+            <div class="rep-summary-lbl">Rechazadas</div>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="rep-filters">
+          <div class="rep-filter-group">
+            <label>Estado</label>
+            <select id="filt-estado-nov" onchange="filtrarNovedades()">
+              <option value="">Todas</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="aprobada">Aprobadas</option>
+              <option value="rechazada">Rechazadas</option>
+            </select>
+          </div>
+          <div class="rep-filter-group">
+            <label>Tipo</label>
+            <select id="filt-tipo-nov" onchange="filtrarNovedades()">
+              <option value="">Todos</option>
+              <option value="no_encontrado">No encontrado</option>
+              <option value="dano">Daño</option>
+              <option value="faltante">Faltante</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div class="rep-filter-group">
+            <label>Buscar</label>
+            <input type="text" id="filt-buscar-nov" oninput="filtrarNovedades()" placeholder="Operario, ruta…">
+          </div>
+        </div>
+
+        <div class="rep-table-card">
+          <div class="rep-table-header">
+            <span class="card-title">📋 Histórico de Novedades</span>
+          </div>
+          {% if solicitudes %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Fecha</th><th>Ruta</th><th>Operario</th><th>Tipo</th><th>Observación</th><th>Estado</th><th>Resolución</th></tr>
+              </thead>
+              <tbody id="tbody-rep-nov">
+              {% for s in solicitudes|reverse %}
+              <tr data-estado="{{ s.get('estado','pendiente') }}"
+                  data-tipo="{{ s.tipo }}"
+                  data-search="{{ s.usuario }} {{ s.ruta_id }} {{ s.observacion }}">
+                <td style="font-family:var(--mono);font-size:.74rem;color:var(--text-3);">
+                  {{ s.get('fecha','–') }}<br>{{ s.get('hora','–') }}
+                </td>
+                <td><span class="badge badge-orange">{{ s.get('ruta_id','–') }}</span></td>
+                <td style="font-size:.82rem;">{{ s.get('usuario','–') }}</td>
+                <td>
+                  {% if s.tipo=='no_encontrado' %}<span class="badge badge-yellow">No encontrado</span>
+                  {% elif s.tipo=='dano' %}<span class="badge badge-red">Daño</span>
+                  {% elif s.tipo=='faltante' %}<span class="badge badge-purple">Faltante</span>
+                  {% else %}<span class="badge badge-gray">{{ s.tipo }}</span>{% endif %}
+                </td>
+                <td style="max-width:200px;font-size:.78rem;color:var(--text-3);">{{ s.observacion }}</td>
+                <td>
+                  {% set est=s.get('estado','pendiente') %}
+                  {% if est=='pendiente' %}<span class="badge badge-yellow">⏳ Pendiente</span>
+                  {% elif est=='aprobada' %}<span class="badge badge-green">✅ Aprobada</span>
+                  {% else %}<span class="badge badge-red">❌ Rechazada</span>{% endif %}
+                </td>
+                <td style="max-width:160px;font-size:.76rem;color:var(--text-3);">
+                  {{ s.get('admin_nota','–') or '–' }}
+                </td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p style="padding:32px;text-align:center;color:var(--text-3);">Sin novedades registradas.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════════════════
+           COMPARATIVA TURNOS
+      ════════════════════════════════════════════════════ -->
+      <div id="rep-comparativa" class="rep-section">
+        <div class="rep-chart-card">
+          <div style="font-weight:700;font-size:.88rem;margin-bottom:16px;color:var(--text);">
+            📊 Comparativa General — Todos los Turnos
+          </div>
+          <div style="height:280px;">
+            <canvas id="rpt-comparativa"></canvas>
+          </div>
+        </div>
+
+        <div class="layout-three" style="margin-bottom:16px;">
+          {% for tid, t in rep_turnos.items() %}
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" style="font-family:var(--display);font-size:1.1rem;letter-spacing:.04em;
+                color:{% if tid=='henry' %}var(--turno-henry){% elif tid=='german' %}var(--turno-german){% else %}var(--turno-jhonny){% endif %};">
+                {{ t.info.nombre|upper }}
+              </span>
+              <span class="badge {{ t.info.badge }}">{{ t.operarios }} op.</span>
+            </div>
+            {% set metricas = [
+              ('Escaneos', t.escaneos, 'var(--amber-500)'),
+              ('Finalizadas', t.finalizadas, 'var(--emerald-600)'),
+              ('Errores', t.errores, 'var(--rose-600)'),
+              ('Eficiencia', t.eficiencia|string + '%', 'var(--navy-400)'),
+              ('Cumplimiento', t.cumplimiento|string + '%', 'var(--violet-500)'),
+            ] %}
+            {% for lbl, val, col in metricas %}
+            <div style="display:flex;justify-content:space-between;align-items:center;
+                        padding:6px 0;border-bottom:1px solid var(--border);">
+              <span style="font-size:.78rem;color:var(--text-3);">{{ lbl }}</span>
+              <span style="font-family:var(--display);font-size:1.1rem;color:{{ col }};">{{ val }}</span>
+            </div>
+            {% endfor %}
+            <div style="margin-top:12px;">
+              <div style="font-size:.68rem;color:var(--text-3);margin-bottom:4px;">Eficiencia</div>
+              <div class="progress-wrap" style="height:7px;">
+                <div class="progress-bar {% if t.eficiencia>=95 %}full{% elif t.eficiencia>=80 %}mid{% endif %}"
+                     style="width:{{ t.eficiencia }}%;"></div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Tabla comparativa detallada -->
+        <div class="rep-table-card">
+          <div class="rep-table-header">
+            <span class="card-title">📋 Tabla Comparativa por Turno</span>
+            <a href="/exportar/rutas.xlsx"  class="btn btn-success btn-sm">📊 Excel</a>
+            <a href="/exportar/turnos.csv" class="btn btn-ghost btn-sm">📋 CSV</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Turno</th><th>Operarios</th><th>Rutas</th><th>Escaneos</th>
+                    <th>Finalizadas</th><th>Pendientes</th><th>En Proceso</th>
+                    <th>Errores</th><th>Eficiencia</th><th>Cumplimiento</th></tr>
+              </thead>
+              <tbody>
+              {% for tid, t in rep_turnos.items() %}
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="width:12px;height:12px;border-radius:3px;
+                      background:{% if tid=='henry' %}var(--turno-henry){% elif tid=='german' %}var(--turno-german){% else %}var(--turno-jhonny){% endif %};"></div>
+                    <span class="turno-chip turno-{{ tid }}">{{ t.info.nombre }}</span>
+                  </div>
+                </td>
+                <td style="text-align:center;">{{ t.operarios }}</td>
+                <td style="text-align:center;">{{ t.rutas }}</td>
+                <td style="text-align:center;font-family:var(--mono);font-weight:700;color:var(--amber-500);">{{ t.escaneos }}</td>
+                <td style="text-align:center;"><span class="badge badge-green">{{ t.finalizadas }}</span></td>
+                <td style="text-align:center;"><span class="badge badge-yellow">{{ t.pendientes }}</span></td>
+                <td style="text-align:center;"><span class="badge badge-blue">{{ t.en_proceso }}</span></td>
+                <td style="text-align:center;">
+                  {% if t.errores > 0 %}<span class="badge badge-red">{{ t.errores }}</span>
+                  {% else %}<span class="badge badge-green">0</span>{% endif %}
+                </td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <div style="flex:1;"><div class="progress-wrap" style="height:4px;">
+                      <div class="progress-bar {% if t.eficiencia>=95 %}full{% elif t.eficiencia>=80 %}mid{% endif %}" style="width:{{ t.eficiencia }}%;"></div>
+                    </div></div>
+                    <span style="font-size:.72rem;font-family:var(--mono);
+                      color:{% if t.eficiencia>=95 %}var(--emerald-600){% else %}var(--amber-600){% endif %};">{{ t.eficiencia }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <div style="flex:1;"><div class="progress-wrap" style="height:4px;">
+                      <div class="progress-bar {% if t.cumplimiento>=95 %}full{% elif t.cumplimiento>=70 %}mid{% endif %}" style="width:{{ t.cumplimiento }}%;"></div>
+                    </div></div>
+                    <span style="font-size:.72rem;font-family:var(--mono);color:var(--text-3);">{{ t.cumplimiento }}%</span>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rep-main -->
+  </div><!-- /flex -->
+
+</div><!-- /page-content -->
+{{ footer() }}
+</div><!-- /main-wrap -->
+
+<script>
+/* ── TEMA */
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  localStorage.setItem('coop_theme',document.body.classList.contains('dark')?'dark':'light');
+}
+(function(){ if(localStorage.getItem('coop_theme')==='dark') document.body.classList.add('dark'); })();
+
+/* ── NAVEGACIÓN */
+function showRep(name, btn){
+  document.querySelectorAll('.rep-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.rep-nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('rep-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+/* ── FILTROS */
+function filtrarOperarios(){
+  const turno  = document.getElementById('filt-turno-op').value;
+  const estado = document.getElementById('filt-estado-op').value;
+  const q      = document.getElementById('filt-buscar-op').value.toLowerCase();
+  document.querySelectorAll('#tbody-rep-op .re-row').forEach(row=>{
+    const mt = !turno  || row.dataset.turno  === turno;
+    const me = !estado || row.dataset.estado === estado;
+    const mq = !q     || (row.dataset.search||'').toLowerCase().includes(q);
+    row.style.display = (mt&&me&&mq)?'':'none';
+  });
+}
+
+function filtrarRutas(){
+  const est   = document.getElementById('filt-estado-ruta').value;
+  const turno = document.getElementById('filt-turno-ruta').value;
+  const q     = document.getElementById('filt-buscar-ruta').value.toLowerCase();
+  document.querySelectorAll('#tbody-rep-rutas tr').forEach(row=>{
+    const me  = !est   || row.dataset.estado === est;
+    const mt  = !turno || row.dataset.turno  === turno;
+    const mq  = !q     || (row.dataset.search||'').toLowerCase().includes(q);
+    row.style.display = (me&&mt&&mq)?'':'none';
+  });
+}
+
+function filtrarNovedades(){
+  const est  = document.getElementById('filt-estado-nov').value;
+  const tipo = document.getElementById('filt-tipo-nov').value;
+  const q    = document.getElementById('filt-buscar-nov').value.toLowerCase();
+  document.querySelectorAll('#tbody-rep-nov tr').forEach(row=>{
+    const me = !est  || row.dataset.estado === est;
+    const mt = !tipo || row.dataset.tipo   === tipo;
+    const mq = !q    || (row.dataset.search||'').toLowerCase().includes(q);
+    row.style.display = (me&&mt&&mq)?'':'none';
+  });
+}
+
+function imprimirReporte(){ window.print(); }
+
+/* ── Chart.js helpers */
+function isDark(){ return document.body.classList.contains('dark'); }
+function tc(){ return isDark()?'#b8c9e8':'#334155'; }
+function gc(){ return isDark()?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)'; }
+
+const REP_TURNOS = {{ rep_turnos | tojson }};
+const NOV_STATS  = {{ nov_stats | tojson }};
+const RUTAS_DATA = {{ rutas | tojson }};
+
+/* ── Chart Global */
+const tids = Object.keys(REP_TURNOS);
+const tNombres  = tids.map(t=>REP_TURNOS[t].info.nombre);
+const tEscaneos = tids.map(t=>REP_TURNOS[t].escaneos);
+const tEfic     = tids.map(t=>REP_TURNOS[t].eficiencia);
+const tErr      = tids.map(t=>REP_TURNOS[t].errores);
+const tColors   = {'henry':'#f59e0b','german':'#0ea5e9','jhonny':'#10b981'};
+const tColArr   = tids.map(t=>tColors[t]||'#3b6cc7');
+
+new Chart(document.getElementById('rpt-chart-global'),{
+  type:'bar',
+  data:{
+    labels: tNombres,
+    datasets:[
+      {label:'Escaneos',data:tEscaneos,backgroundColor:tColArr.map(c=>c+'aa'),borderColor:tColArr,borderWidth:2,borderRadius:6},
+      {label:'Errores', data:tErr,     backgroundColor:'rgba(244,63,94,.5)',  borderColor:'#f43f5e',borderWidth:2,borderRadius:6},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:tc(),font:{family:'DM Sans',size:11}}}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:tc()}},
+      y:{grid:{color:gc()},ticks:{color:tc(),precision:0},beginAtZero:true},
+    }
+  }
+});
+
+/* ── Chart Estados */
+const estados_cnt = {
+  fin:   Object.values(RUTAS_DATA).filter(r=>r.estado==='finalizada').length,
+  proc:  Object.values(RUTAS_DATA).filter(r=>r.estado==='en_proceso').length,
+  pend:  Object.values(RUTAS_DATA).filter(r=>r.estado==='pendiente').length,
+};
+new Chart(document.getElementById('rpt-chart-estados'),{
+  type:'pie',
+  data:{
+    labels:['Finalizadas','En proceso','Pendientes'],
+    datasets:[{data:[estados_cnt.fin,estados_cnt.proc,estados_cnt.pend],
+      backgroundColor:['#10b981','#3b6cc7','#f59e0b'],borderWidth:0,hoverOffset:6}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{color:tc(),font:{family:'DM Sans',size:11}}}}}
+});
+
+/* ── Chart Novedades por tipo */
+const novTipos  = Object.keys(NOV_STATS.por_tipo||{});
+const novConts  = novTipos.map(t=>NOV_STATS.por_tipo[t]);
+const novColors = ['#f59e0b','#e11d48','#8b5cf6','#64748b'];
+new Chart(document.getElementById('rpt-chart-novs'),{
+  type:'doughnut',
+  data:{
+    labels: novTipos.length ? novTipos : ['Sin novedades'],
+    datasets:[{data: novTipos.length ? novConts : [1],
+      backgroundColor: novTipos.length ? novColors : ['#e2e8f2'],
+      borderWidth:0, hoverOffset:6}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{position:'bottom',labels:{color:tc(),font:{family:'DM Sans',size:11}}}}}
+});
+
+/* ── Chart Comparativa (radar-like usando barras agrupadas) */
+new Chart(document.getElementById('rpt-comparativa'),{
+  type:'bar',
+  data:{
+    labels: tNombres,
+    datasets:[
+      {label:'Escaneos',     data:tEscaneos,                              backgroundColor:tColArr.map(c=>c+'88'),borderColor:tColArr,borderWidth:2,borderRadius:4,yAxisID:'y'},
+      {label:'Eficiencia %', data:tEfic,                                  backgroundColor:tColArr.map(c=>c+'44'),borderColor:tColArr,borderWidth:1,borderRadius:4,borderDash:[4,4],yAxisID:'y1',type:'line',tension:.3,pointRadius:5},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:tc(),font:{family:'DM Sans',size:11}}}},
+    scales:{
+      x:  {grid:{display:false},ticks:{color:tc(),font:{family:'Bebas Neue',size:14}}},
+      y:  {grid:{color:gc()},ticks:{color:tc(),precision:0},beginAtZero:true,position:'left'},
+      y1: {ticks:{color:tc(),callback:v=>v+'%'},max:100,beginAtZero:true,position:'right',grid:{display:false}},
+    }
+  }
+});
+</script>
+</body>
+</html>

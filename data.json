@@ -1,0 +1,4281 @@
+{
+  "config": {
+    "version": "2.0.0",
+    "empresa": "Coopidrogas",
+    "descripcion": "Sistema de Control de Selladas",
+    "max_historial_por_ruta": 1000,
+    "max_solicitudes": 500,
+    "max_auditoria": 2000,
+    "turnos": {
+      "henry": {
+        "nombre": "Henry",
+        "color": "#f59e0b",
+        "badge": "badge-orange"
+      },
+      "german": {
+        "nombre": "Germán",
+        "color": "#0ea5e9",
+        "badge": "badge-blue"
+      },
+      "jhonny": {
+        "nombre": "Jhonny",
+        "color": "#10b981",
+        "badge": "badge-green"
+      }
+    }
+  },
+  "catalogo": [
+    "Loratadina",
+    "Acetaminofén",
+    "Ibuprofeno",
+    "Amoxicilina",
+    "Vitamina C",
+    "AguaBrisa1000ml",
+    "AguaBrisa280ml",
+    "Speed max",
+    "Eletrolit Maracuyax12",
+    "PedialyteManzana 60",
+    "Amper Bleesd",
+    "Papel Higienico Alcochamax",
+    "Amper Predator",
+    "Tramadol600mg",
+    "Dte Balance V8",
+    "Oftalmico Refresh",
+    "Calcio + D3",
+    "Metformina 850mg",
+    "Simvastatina 20mg",
+    "Omeprazol 20mg"
+  ],
+  "prefijos": {
+    "LOR": "Loratadina",
+    "ACE": "Acetaminofén",
+    "IBU": "Ibuprofeno",
+    "AMO": "Amoxicilina",
+    "DTE": "Dte Balance V8",
+    "AGU": "AguaBrisa1000ml",
+    "AG2": "AguaBrisa280ml",
+    "SPE": "Speed max",
+    "ELE": "Eletrolit Maracuyax12",
+    "PED": "PedialyteManzana 60",
+    "AMP": "Amper Bleesd",
+    "PAP": "Papel Higienico Alcochamax",
+    "APR": "Amper Predator",
+    "TRA": "Tramadol600mg",
+    "VIT": "Vitamina C",
+    "OFT": "Oftalmico Refresh",
+    "CAL": "Calcio + D3",
+    "MET": "Metformina 850mg",
+    "SIM": "Simvastatina 20mg",
+    "OME": "Omeprazol 20mg"
+  },
+  "cubetas": {
+    "123456": {
+      "ruta": "R18",
+      "producto": "Acetaminofén",
+      "cantidad": 1
+    },
+    "123457": {
+      "ruta": "R18",
+      "producto": "Amoxicilina",
+      "cantidad": 1
+    },
+    "123458": {
+      "ruta": "R18",
+      "producto": "Papel Higienico Alcochamax",
+      "cantidad": 1
+    },
+    "123459": {
+      "ruta": "R18",
+      "producto": "Tramadol600mg",
+      "cantidad": 1
+    },
+    "123957": {
+      "ruta": "R18",
+      "producto": "AguaBrisa1000ml",
+      "cantidad": 1
+    },
+    "125457": {
+      "ruta": "R18",
+      "producto": "Speed max",
+      "cantidad": 1
+    },
+    "126457": {
+      "ruta": "R18",
+      "producto": "PedialyteManzana 60",
+      "cantidad": 1
+    },
+    "200001": {
+      "ruta": "R19",
+      "producto": "Loratadina",
+      "cantidad": 1
+    },
+    "200002": {
+      "ruta": "R19",
+      "producto": "Acetaminofén",
+      "cantidad": 1
+    },
+    "200003": {
+      "ruta": "R19",
+      "producto": "Ibuprofeno",
+      "cantidad": 1
+    },
+    "200004": {
+      "ruta": "R19",
+      "producto": "Amoxicilina",
+      "cantidad": 1
+    },
+    "200005": {
+      "ruta": "R19",
+      "producto": "Vitamina C",
+      "cantidad": 1
+    },
+    "200006": {
+      "ruta": "R19",
+      "producto": "Omeprazol 20mg",
+      "cantidad": 1
+    },
+    "200007": {
+      "ruta": "R19",
+      "producto": "Metformina 850mg",
+      "cantidad": 1
+    },
+    "200008": {
+      "ruta": "R19",
+      "producto": "Simvastatina 20mg",
+      "cantidad": 1
+    },
+    "200009": {
+      "ruta": "R19",
+      "producto": "Calcio + D3",
+      "cantidad": 1
+    },
+    "200010": {
+      "ruta": "R19",
+      "producto": "Speed max",
+      "cantidad": 1
+    },
+    "300001": {
+      "ruta": "R20",
+      "producto": "AguaBrisa1000ml",
+      "cantidad": 1
+    },
+    "300002": {
+      "ruta": "R20",
+      "producto": "AguaBrisa280ml",
+      "cantidad": 1
+    },
+    "300003": {
+      "ruta": "R20",
+      "producto": "Speed max",
+      "cantidad": 1
+    },
+    "300004": {
+      "ruta": "R20",
+      "producto": "Eletrolit Maracuyax12",
+      "cantidad": 1
+    },
+    "300005": {
+      "ruta": "R20",
+      "producto": "PedialyteManzana 60",
+      "cantidad": 1
+    },
+    "300006": {
+      "ruta": "R20",
+      "producto": "Amper Bleesd",
+      "cantidad": 1
+    },
+    "300007": {
+      "ruta": "R20",
+      "producto": "Amper Predator",
+      "cantidad": 1
+    },
+    "300008": {
+      "ruta": "R20",
+      "producto": "Vitamina C",
+      "cantidad": 1
+    },
+    "300009": {
+      "ruta": "R20",
+      "producto": "Loratadina",
+      "cantidad": 1
+    },
+    "300010": {
+      "ruta": "R20",
+      "producto": "Ibuprofeno",
+      "cantidad": 1
+    },
+    "400001": {
+      "ruta": "R21",
+      "producto": "Tramadol600mg",
+      "cantidad": 1
+    },
+    "400002": {
+      "ruta": "R21",
+      "producto": "Omeprazol 20mg",
+      "cantidad": 1
+    },
+    "400003": {
+      "ruta": "R21",
+      "producto": "Metformina 850mg",
+      "cantidad": 1
+    },
+    "400004": {
+      "ruta": "R21",
+      "producto": "Amoxicilina",
+      "cantidad": 1
+    },
+    "400005": {
+      "ruta": "R21",
+      "producto": "Acetaminofén",
+      "cantidad": 1
+    },
+    "400006": {
+      "ruta": "R21",
+      "producto": "Oftalmico Refresh",
+      "cantidad": 1
+    },
+    "400007": {
+      "ruta": "R21",
+      "producto": "Papel Higienico Alcochamax",
+      "cantidad": 1
+    },
+    "400008": {
+      "ruta": "R21",
+      "producto": "Calcio + D3",
+      "cantidad": 1
+    },
+    "400009": {
+      "ruta": "R21",
+      "producto": "Ibuprofeno",
+      "cantidad": 1
+    },
+    "400010": {
+      "ruta": "R21",
+      "producto": "Loratadina",
+      "cantidad": 1
+    },
+    "500001": {
+      "ruta": "R22",
+      "producto": "Simvastatina 20mg",
+      "cantidad": 1
+    },
+    "500002": {
+      "ruta": "R22",
+      "producto": "Calcio + D3",
+      "cantidad": 1
+    },
+    "500003": {
+      "ruta": "R22",
+      "producto": "Vitamina C",
+      "cantidad": 1
+    },
+    "500004": {
+      "ruta": "R22",
+      "producto": "Loratadina",
+      "cantidad": 1
+    },
+    "500005": {
+      "ruta": "R22",
+      "producto": "AguaBrisa1000ml",
+      "cantidad": 1
+    },
+    "500006": {
+      "ruta": "R22",
+      "producto": "Speed max",
+      "cantidad": 1
+    },
+    "500007": {
+      "ruta": "R22",
+      "producto": "Acetaminofén",
+      "cantidad": 1
+    },
+    "500008": {
+      "ruta": "R22",
+      "producto": "Omeprazol 20mg",
+      "cantidad": 1
+    },
+    "500009": {
+      "ruta": "R22",
+      "producto": "Amper Bleesd",
+      "cantidad": 1
+    },
+    "500010": {
+      "ruta": "R22",
+      "producto": "PedialyteManzana 60",
+      "cantidad": 1
+    },
+    "600001": {
+      "ruta": "R23",
+      "producto": "Oftalmico Refresh",
+      "cantidad": 1
+    },
+    "600002": {
+      "ruta": "R23",
+      "producto": "Tramadol600mg",
+      "cantidad": 1
+    },
+    "600003": {
+      "ruta": "R23",
+      "producto": "Ibuprofeno",
+      "cantidad": 1
+    },
+    "600004": {
+      "ruta": "R23",
+      "producto": "Eletrolit Maracuyax12",
+      "cantidad": 1
+    },
+    "600005": {
+      "ruta": "R23",
+      "producto": "Papel Higienico Alcochamax",
+      "cantidad": 1
+    },
+    "600006": {
+      "ruta": "R23",
+      "producto": "Amoxicilina",
+      "cantidad": 1
+    },
+    "600007": {
+      "ruta": "R23",
+      "producto": "AguaBrisa280ml",
+      "cantidad": 1
+    },
+    "600008": {
+      "ruta": "R23",
+      "producto": "Vitamina C",
+      "cantidad": 1
+    },
+    "600009": {
+      "ruta": "R23",
+      "producto": "Speed max",
+      "cantidad": 1
+    },
+    "600010": {
+      "ruta": "R23",
+      "producto": "Acetaminofén",
+      "cantidad": 1
+    },
+    "966418": {
+      "ruta": "R18",
+      "producto": "Amper Bleesd",
+      "cantidad": 1
+    },
+    "967414": {
+      "ruta": "R18",
+      "producto": "Vitamina C",
+      "cantidad": 1
+    },
+    "967417": {
+      "ruta": "R18",
+      "producto": "Loratadina",
+      "cantidad": 1
+    },
+    "967418": {
+      "ruta": "R18",
+      "producto": "Dte Balance V8",
+      "cantidad": 1
+    },
+    "967468": {
+      "ruta": "R18",
+      "producto": "Eletrolit Maracuyax12",
+      "cantidad": 1
+    },
+    "967753": {
+      "ruta": "R18",
+      "producto": "Amper Predator",
+      "cantidad": 1
+    },
+    "967818": {
+      "ruta": "R18",
+      "producto": "AguaBrisa280ml",
+      "cantidad": 1
+    },
+    "968518": {
+      "ruta": "R18",
+      "producto": "Ibuprofeno",
+      "cantidad": 1
+    }
+  },
+  "productos_por_ruta": {
+    "R18": [
+      "Loratadina",
+      "Acetaminofén",
+      "Ibuprofeno",
+      "Amoxicilina",
+      "Vitamina C",
+      "AguaBrisa1000ml",
+      "AguaBrisa280ml",
+      "Speed max",
+      "Eletrolit Maracuyax12",
+      "PedialyteManzana 60",
+      "Amper Bleesd",
+      "Papel Higienico Alcochamax",
+      "Amper Predator",
+      "Tramadol600mg",
+      "Dte Balance V8"
+    ],
+    "R19": [
+      "Loratadina",
+      "Acetaminofén",
+      "Ibuprofeno",
+      "Amoxicilina",
+      "Vitamina C",
+      "Omeprazol 20mg",
+      "Metformina 850mg",
+      "Simvastatina 20mg",
+      "Calcio + D3",
+      "Speed max"
+    ],
+    "R20": [
+      "AguaBrisa1000ml",
+      "AguaBrisa280ml",
+      "Speed max",
+      "Eletrolit Maracuyax12",
+      "PedialyteManzana 60",
+      "Amper Bleesd",
+      "Amper Predator",
+      "Vitamina C",
+      "Loratadina",
+      "Ibuprofeno"
+    ],
+    "R21": [
+      "Tramadol600mg",
+      "Omeprazol 20mg",
+      "Metformina 850mg",
+      "Amoxicilina",
+      "Acetaminofén",
+      "Oftalmico Refresh",
+      "Papel Higienico Alcochamax",
+      "Calcio + D3",
+      "Ibuprofeno",
+      "Loratadina"
+    ],
+    "R22": [
+      "Simvastatina 20mg",
+      "Calcio + D3",
+      "Vitamina C",
+      "Loratadina",
+      "AguaBrisa1000ml",
+      "Speed max",
+      "Acetaminofén",
+      "Omeprazol 20mg",
+      "Amper Bleesd",
+      "PedialyteManzana 60"
+    ],
+    "R23": [
+      "Oftalmico Refresh",
+      "Tramadol600mg",
+      "Ibuprofeno",
+      "Eletrolit Maracuyax12",
+      "Papel Higienico Alcochamax",
+      "Amoxicilina",
+      "AguaBrisa280ml",
+      "Vitamina C",
+      "Speed max",
+      "Acetaminofén"
+    ]
+  },
+  "rutas": {
+    "R18": {
+      "usuario": "operario1",
+      "planilla": "000245",
+      "drogeria": "LAS VILLAS",
+      "direccion": "CR 13 #58-67",
+      "ciudad": "Bogotá",
+      "es_masiva": false,
+      "productos": [
+        {
+          "sell_id": "SELL-0001",
+          "codigo": "001",
+          "nombre": "Loratadina",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0002",
+          "codigo": "002",
+          "nombre": "Acetaminofén",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0003",
+          "codigo": "003",
+          "nombre": "Ibuprofeno",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0004",
+          "codigo": "004",
+          "nombre": "Amoxicilina",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0005",
+          "codigo": "005",
+          "nombre": "Vitamina C",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0006",
+          "codigo": "006",
+          "nombre": "AguaBrisa1000ml",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0007",
+          "codigo": "007",
+          "nombre": "AguaBrisa280ml",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0008",
+          "codigo": "008",
+          "nombre": "Speed max",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0009",
+          "codigo": "009",
+          "nombre": "Eletrolit Maracuyax12",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0010",
+          "codigo": "010",
+          "nombre": "PedialyteManzana 60",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0011",
+          "codigo": "011",
+          "nombre": "Amper Bleesd",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0012",
+          "codigo": "012",
+          "nombre": "Papel Higienico Alcochamax",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0013",
+          "codigo": "013",
+          "nombre": "Amper Predator",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0014",
+          "codigo": "014",
+          "nombre": "Tramadol600mg",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0015",
+          "codigo": "015",
+          "nombre": "Dte Balance V8",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        }
+      ],
+      "selladas_total": 30,
+      "selladas_actual": 30,
+      "unidades_escaneadas": 0,
+      "errores": 0,
+      "inicio": "07:42:17",
+      "fin": "07:45:19",
+      "duracion": "3m 2s",
+      "fecha_creacion": "2026-05-08",
+      "historial": [
+        {
+          "sell_id": "SELL-1069",
+          "hora": "07:42:17",
+          "cubeta": "LOR101",
+          "producto": "Loratadina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Loratadina registrado"
+        },
+        {
+          "sell_id": "SELL-1070",
+          "hora": "07:42:30",
+          "cubeta": "LOR102",
+          "producto": "Loratadina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Loratadina completado!"
+        },
+        {
+          "sell_id": "SELL-1071",
+          "hora": "07:42:34",
+          "cubeta": "ACE101",
+          "producto": "Acetaminofén",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Acetaminofén registrado"
+        },
+        {
+          "sell_id": "SELL-1072",
+          "hora": "07:42:38",
+          "cubeta": "ACE102",
+          "producto": "Acetaminofén",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Acetaminofén completado!"
+        },
+        {
+          "sell_id": "SELL-1073",
+          "hora": "07:42:43",
+          "cubeta": "IBU101",
+          "producto": "Ibuprofeno",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Ibuprofeno registrado"
+        },
+        {
+          "sell_id": "SELL-1074",
+          "hora": "07:42:46",
+          "cubeta": "IBU102",
+          "producto": "Ibuprofeno",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Ibuprofeno completado!"
+        },
+        {
+          "sell_id": "SELL-1075",
+          "hora": "07:42:50",
+          "cubeta": "AMO101",
+          "producto": "Amoxicilina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Amoxicilina registrado"
+        },
+        {
+          "sell_id": "SELL-1076",
+          "hora": "07:42:53",
+          "cubeta": "AMO102",
+          "producto": "Amoxicilina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Amoxicilina completado!"
+        },
+        {
+          "sell_id": "SELL-1077",
+          "hora": "07:43:12",
+          "cubeta": "VIT101",
+          "producto": "Vitamina C",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Vitamina C registrado"
+        },
+        {
+          "sell_id": "SELL-1078",
+          "hora": "07:43:16",
+          "cubeta": "VIT102",
+          "producto": "Vitamina C",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Vitamina C completado!"
+        },
+        {
+          "sell_id": "SELL-1079",
+          "hora": "07:43:18",
+          "cubeta": "AGU101",
+          "producto": "AguaBrisa1000ml",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 AguaBrisa1000ml registrado"
+        },
+        {
+          "sell_id": "SELL-1080",
+          "hora": "07:43:21",
+          "cubeta": "AGU102",
+          "producto": "AguaBrisa1000ml",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡AguaBrisa1000ml completado!"
+        },
+        {
+          "sell_id": "SELL-1081",
+          "hora": "07:43:24",
+          "cubeta": "AG2101",
+          "producto": "AguaBrisa280ml",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 AguaBrisa280ml registrado"
+        },
+        {
+          "sell_id": "SELL-1082",
+          "hora": "07:43:27",
+          "cubeta": "AG2102",
+          "producto": "AguaBrisa280ml",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡AguaBrisa280ml completado!"
+        },
+        {
+          "sell_id": "SELL-1083",
+          "hora": "07:43:55",
+          "cubeta": "SPE101",
+          "producto": "Speed max",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Speed max registrado"
+        },
+        {
+          "sell_id": "SELL-1084",
+          "hora": "07:43:58",
+          "cubeta": "SPE102",
+          "producto": "Speed max",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Speed max completado!"
+        },
+        {
+          "sell_id": "SELL-1085",
+          "hora": "07:44:02",
+          "cubeta": "ELE101",
+          "producto": "Eletrolit Maracuyax12",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Eletrolit Maracuyax12 registrado"
+        },
+        {
+          "sell_id": "SELL-1086",
+          "hora": "07:44:04",
+          "cubeta": "ELE102",
+          "producto": "Eletrolit Maracuyax12",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Eletrolit Maracuyax12 completado!"
+        },
+        {
+          "sell_id": "SELL-1087",
+          "hora": "07:44:07",
+          "cubeta": "PED101",
+          "producto": "PedialyteManzana 60",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 PedialyteManzana 60 registrado"
+        },
+        {
+          "sell_id": "SELL-1088",
+          "hora": "07:44:13",
+          "cubeta": "PED102",
+          "producto": "PedialyteManzana 60",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡PedialyteManzana 60 completado!"
+        },
+        {
+          "sell_id": "SELL-1089",
+          "hora": "07:44:22",
+          "cubeta": "TRA101",
+          "producto": "Tramadol600mg",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Tramadol600mg registrado"
+        },
+        {
+          "sell_id": "SELL-1090",
+          "hora": "07:44:26",
+          "cubeta": "TRA102",
+          "producto": "Tramadol600mg",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Tramadol600mg completado!"
+        },
+        {
+          "sell_id": "SELL-1091",
+          "hora": "07:44:39",
+          "cubeta": "AMP101",
+          "producto": "Amper Bleesd",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Amper Bleesd registrado"
+        },
+        {
+          "sell_id": "SELL-1092",
+          "hora": "07:44:42",
+          "cubeta": "AMP102",
+          "producto": "Amper Bleesd",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Amper Bleesd completado!"
+        },
+        {
+          "sell_id": "SELL-1093",
+          "hora": "07:44:46",
+          "cubeta": "PAP101",
+          "producto": "Papel Higienico Alcochamax",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Papel Higienico Alcochamax registrado"
+        },
+        {
+          "sell_id": "SELL-1094",
+          "hora": "07:44:49",
+          "cubeta": "PAP102",
+          "producto": "Papel Higienico Alcochamax",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Papel Higienico Alcochamax completado!"
+        },
+        {
+          "sell_id": "SELL-1095",
+          "hora": "07:45:09",
+          "cubeta": "APR101",
+          "producto": "Amper Predator",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Amper Predator registrado"
+        },
+        {
+          "sell_id": "SELL-1096",
+          "hora": "07:45:13",
+          "cubeta": "APR102",
+          "producto": "Amper Predator",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Amper Predator completado!"
+        },
+        {
+          "sell_id": "SELL-1097",
+          "hora": "07:45:16",
+          "cubeta": "DTE101",
+          "producto": "Dte Balance V8",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Dte Balance V8 registrado"
+        },
+        {
+          "sell_id": "SELL-1098",
+          "hora": "07:45:19",
+          "cubeta": "DTE102",
+          "producto": "Dte Balance V8",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Dte Balance V8 completado!"
+        }
+      ],
+      "estado": "finalizada",
+      "cubetas_escaneadas": [
+        "LOR101",
+        "LOR102",
+        "ACE101",
+        "ACE102",
+        "IBU101",
+        "IBU102",
+        "AMO101",
+        "AMO102",
+        "VIT101",
+        "VIT102",
+        "AGU101",
+        "AGU102",
+        "AG2101",
+        "AG2102",
+        "SPE101",
+        "SPE102",
+        "ELE101",
+        "ELE102",
+        "PED101",
+        "PED102",
+        "TRA101",
+        "TRA102",
+        "AMP101",
+        "AMP102",
+        "PAP101",
+        "PAP102",
+        "APR101",
+        "APR102",
+        "DTE101",
+        "DTE102"
+      ],
+      "puestos": []
+    },
+    "R19": {
+      "usuario": "operario2",
+      "planilla": "000246",
+      "drogeria": "DROGUERÍA CENTRAL",
+      "direccion": "AV 19 #100-30",
+      "ciudad": "Bogotá",
+      "es_masiva": false,
+      "productos": [
+        {
+          "sell_id": "SELL-0016",
+          "codigo": "001",
+          "nombre": "Loratadina",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0017",
+          "codigo": "002",
+          "nombre": "Acetaminofén",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0018",
+          "codigo": "003",
+          "nombre": "Ibuprofeno",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0019",
+          "codigo": "004",
+          "nombre": "Amoxicilina",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0020",
+          "codigo": "005",
+          "nombre": "Vitamina C",
+          "actual": 1,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0021",
+          "codigo": "006",
+          "nombre": "Omeprazol 20mg",
+          "actual": 2,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0022",
+          "codigo": "007",
+          "nombre": "Metformina 850mg",
+          "actual": 1,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0023",
+          "codigo": "008",
+          "nombre": "Simvastatina 20mg",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0024",
+          "codigo": "009",
+          "nombre": "Calcio + D3",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0025",
+          "codigo": "010",
+          "nombre": "Speed max",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        }
+      ],
+      "selladas_total": 20,
+      "selladas_actual": 12,
+      "unidades_escaneadas": 0,
+      "errores": 2,
+      "inicio": "21:24:06",
+      "fin": null,
+      "duracion": null,
+      "fecha_creacion": "2026-05-08",
+      "historial": [
+        {
+          "sell_id": "SELL-1099",
+          "hora": "21:24:06",
+          "fecha": "2026-05-19",
+          "cubeta": "LOR101",
+          "producto": "Loratadina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Loratadina registrado"
+        },
+        {
+          "sell_id": "SELL-1100",
+          "hora": "21:24:14",
+          "fecha": "2026-05-19",
+          "cubeta": "LOR102",
+          "producto": "Loratadina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Loratadina completado!"
+        },
+        {
+          "sell_id": "SELL-1101",
+          "hora": "21:24:48",
+          "fecha": "2026-05-19",
+          "cubeta": "ACE",
+          "producto": "Acetaminofén",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Acetaminofén registrado"
+        },
+        {
+          "sell_id": "SELL-1102",
+          "hora": "21:32:07",
+          "fecha": "2026-05-19",
+          "cubeta": "ACE102",
+          "producto": "Acetaminofén",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Acetaminofén completado!"
+        },
+        {
+          "sell_id": "SELL-1103",
+          "hora": "21:41:17",
+          "fecha": "2026-05-19",
+          "cubeta": "IBU101",
+          "producto": "Ibuprofeno",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Ibuprofeno registrado"
+        },
+        {
+          "sell_id": "SELL-1104",
+          "hora": "21:44:44",
+          "fecha": "2026-05-19",
+          "cubeta": "AMO101",
+          "producto": "Amoxicilina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Amoxicilina registrado"
+        },
+        {
+          "sell_id": "SELL-1105",
+          "hora": "21:45:16",
+          "fecha": "2026-05-19",
+          "cubeta": "AMO102",
+          "producto": "Amoxicilina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Amoxicilina completado!"
+        },
+        {
+          "sell_id": null,
+          "hora": "21:55:56",
+          "cubeta": "AM102",
+          "producto": "N/A",
+          "cantidad": 0,
+          "error": true,
+          "mensaje": "Código no reconocido"
+        },
+        {
+          "sell_id": "SELL-1106",
+          "hora": "21:56:05",
+          "fecha": "2026-05-19",
+          "cubeta": "MET101",
+          "producto": "Metformina 850mg",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Metformina 850mg registrado"
+        },
+        {
+          "sell_id": "SELL-1108",
+          "hora": "22:04:11",
+          "fecha": "2026-05-19",
+          "cubeta": "OME101",
+          "producto": "Omeprazol 20mg",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Omeprazol 20mg registrado"
+        },
+        {
+          "sell_id": null,
+          "hora": "22:07:19",
+          "cubeta": "OME101",
+          "producto": "N/A",
+          "cantidad": 0,
+          "error": true,
+          "mensaje": "Cubeta duplicada en esta ruta"
+        },
+        {
+          "sell_id": "SELL-1109",
+          "hora": "22:07:23",
+          "fecha": "2026-05-19",
+          "cubeta": "OME102",
+          "producto": "Omeprazol 20mg",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Omeprazol 20mg completado!"
+        },
+        {
+          "sell_id": "SELL-1110",
+          "hora": "22:13:39",
+          "fecha": "2026-05-19",
+          "cubeta": "VIT101",
+          "producto": "Vitamina C",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Vitamina C registrado"
+        },
+        {
+          "sell_id": "SELL-1113",
+          "hora": "11:56:51",
+          "fecha": "2026-05-20",
+          "cubeta": "IBU102",
+          "producto": "Ibuprofeno",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Ibuprofeno completado!"
+        }
+      ],
+      "estado": "en_proceso",
+      "cubetas_escaneadas": [
+        "LOR101",
+        "LOR102",
+        "ACE",
+        "ACE102",
+        "IBU101",
+        "AMO101",
+        "AMO102",
+        "MET101",
+        "OME101",
+        "OME102",
+        "VIT101",
+        "IBU102"
+      ],
+      "puestos": []
+    },
+    "R20": {
+      "usuario": "operario3",
+      "planilla": "000247",
+      "drogeria": "FARMACIA NORTE",
+      "direccion": "CL 170 #15-20",
+      "ciudad": "Bogotá",
+      "es_masiva": false,
+      "productos": [
+        {
+          "sell_id": "SELL-0026",
+          "codigo": "001",
+          "nombre": "AguaBrisa1000ml",
+          "actual": 1,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0027",
+          "codigo": "002",
+          "nombre": "AguaBrisa280ml",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0028",
+          "codigo": "003",
+          "nombre": "Speed max",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0029",
+          "codigo": "004",
+          "nombre": "Eletrolit Maracuyax12",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0030",
+          "codigo": "005",
+          "nombre": "PedialyteManzana 60",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0031",
+          "codigo": "006",
+          "nombre": "Amper Bleesd",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0032",
+          "codigo": "007",
+          "nombre": "Amper Predator",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0033",
+          "codigo": "008",
+          "nombre": "Vitamina C",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0034",
+          "codigo": "009",
+          "nombre": "Loratadina",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0035",
+          "codigo": "010",
+          "nombre": "Ibuprofeno",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        }
+      ],
+      "selladas_total": 20,
+      "selladas_actual": 1,
+      "unidades_escaneadas": 0,
+      "errores": 1,
+      "inicio": "10:44:42",
+      "fin": null,
+      "duracion": null,
+      "fecha_creacion": "2026-05-08",
+      "historial": [
+        {
+          "sell_id": "SELL-1112",
+          "hora": "10:44:42",
+          "fecha": "2026-05-20",
+          "cubeta": "AGU101",
+          "producto": "AguaBrisa1000ml",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 AguaBrisa1000ml registrado"
+        },
+        {
+          "sell_id": null,
+          "hora": "10:44:46",
+          "cubeta": "AGU101",
+          "producto": "N/A",
+          "cantidad": 0,
+          "error": true,
+          "mensaje": "Cubeta duplicada en esta ruta"
+        }
+      ],
+      "estado": "en_proceso",
+      "cubetas_escaneadas": [
+        "AGU101"
+      ],
+      "puestos": []
+    },
+    "R21": {
+      "usuario": "operario4",
+      "planilla": "000248",
+      "drogeria": "DROGAS EL COUNTRY",
+      "direccion": "CR 15 #118-75",
+      "ciudad": "Bogotá",
+      "es_masiva": false,
+      "productos": [
+        {
+          "sell_id": "SELL-0036",
+          "codigo": "001",
+          "nombre": "Tramadol600mg",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0037",
+          "codigo": "002",
+          "nombre": "Omeprazol 20mg",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0038",
+          "codigo": "003",
+          "nombre": "Metformina 850mg",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0039",
+          "codigo": "004",
+          "nombre": "Amoxicilina",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0040",
+          "codigo": "005",
+          "nombre": "Acetaminofén",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0041",
+          "codigo": "006",
+          "nombre": "Oftalmico Refresh",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0042",
+          "codigo": "007",
+          "nombre": "Papel Higienico Alcochamax",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0043",
+          "codigo": "008",
+          "nombre": "Calcio + D3",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0044",
+          "codigo": "009",
+          "nombre": "Ibuprofeno",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0045",
+          "codigo": "010",
+          "nombre": "Loratadina",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        }
+      ],
+      "selladas_total": 20,
+      "selladas_actual": 0,
+      "unidades_escaneadas": 0,
+      "errores": 0,
+      "inicio": null,
+      "fin": null,
+      "duracion": null,
+      "fecha_creacion": "2026-05-08",
+      "historial": [],
+      "estado": "pendiente",
+      "cubetas_escaneadas": [],
+      "puestos": []
+    },
+    "R22": {
+      "usuario": "operario5",
+      "planilla": "000249",
+      "drogeria": "FARMAPLUS SUR",
+      "direccion": "AV 1 DE MAYO #45-12",
+      "ciudad": "Bogotá",
+      "es_masiva": false,
+      "productos": [
+        {
+          "sell_id": "SELL-0046",
+          "codigo": "001",
+          "nombre": "Simvastatina 20mg",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0047",
+          "codigo": "002",
+          "nombre": "Calcio + D3",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0048",
+          "codigo": "003",
+          "nombre": "Vitamina C",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0049",
+          "codigo": "004",
+          "nombre": "Loratadina",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0050",
+          "codigo": "005",
+          "nombre": "AguaBrisa1000ml",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0051",
+          "codigo": "006",
+          "nombre": "Speed max",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0052",
+          "codigo": "007",
+          "nombre": "Acetaminofén",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0053",
+          "codigo": "008",
+          "nombre": "Omeprazol 20mg",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0054",
+          "codigo": "009",
+          "nombre": "Amper Bleesd",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0055",
+          "codigo": "010",
+          "nombre": "PedialyteManzana 60",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        }
+      ],
+      "selladas_total": 20,
+      "selladas_actual": 0,
+      "unidades_escaneadas": 0,
+      "errores": 0,
+      "inicio": null,
+      "fin": null,
+      "duracion": null,
+      "fecha_creacion": "2026-05-08",
+      "historial": [],
+      "estado": "pendiente",
+      "cubetas_escaneadas": [],
+      "puestos": []
+    },
+    "R23": {
+      "usuario": "operario6",
+      "planilla": "000250",
+      "drogeria": "DROGUERÍA KENNEDY",
+      "direccion": "CL 38 SUR #80-15",
+      "ciudad": "Bogotá",
+      "es_masiva": false,
+      "productos": [
+        {
+          "sell_id": "SELL-0056",
+          "codigo": "001",
+          "nombre": "Oftalmico Refresh",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0057",
+          "codigo": "002",
+          "nombre": "Tramadol600mg",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0058",
+          "codigo": "003",
+          "nombre": "Ibuprofeno",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0059",
+          "codigo": "004",
+          "nombre": "Eletrolit Maracuyax12",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0060",
+          "codigo": "005",
+          "nombre": "Papel Higienico Alcochamax",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0061",
+          "codigo": "006",
+          "nombre": "Amoxicilina",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0062",
+          "codigo": "007",
+          "nombre": "AguaBrisa280ml",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0063",
+          "codigo": "008",
+          "nombre": "Vitamina C",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0064",
+          "codigo": "009",
+          "nombre": "Speed max",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        },
+        {
+          "sell_id": "SELL-0065",
+          "codigo": "010",
+          "nombre": "Acetaminofén",
+          "actual": 0,
+          "total": 2,
+          "embalaje": 1
+        }
+      ],
+      "selladas_total": 20,
+      "selladas_actual": 0,
+      "unidades_escaneadas": 0,
+      "errores": 0,
+      "inicio": null,
+      "fin": null,
+      "duracion": null,
+      "fecha_creacion": "2026-05-08",
+      "historial": [],
+      "estado": "pendiente",
+      "cubetas_escaneadas": [],
+      "puestos": []
+    },
+    "R24": {
+      "usuario": "operario1",
+      "planilla": "000260",
+      "ciudad": "Bogotá",
+      "es_masiva": false,
+      "productos": [],
+      "selladas_total": 0,
+      "selladas_actual": 1,
+      "cubetas_escaneadas": [
+        "MET101"
+      ],
+      "errores": 0,
+      "inicio": "10:16:11",
+      "fin": null,
+      "duracion": null,
+      "estado": "en_proceso",
+      "historial": [
+        {
+          "sell_id": "SELL-1111",
+          "hora": "10:16:11",
+          "fecha": "2026-05-20",
+          "cubeta": "MET101",
+          "producto": "Metformina 850mg",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Metformina 850mg → BOTICA CENTRAL registrado",
+          "puesto_id": "P40",
+          "drogeria": "BOTICA CENTRAL"
+        }
+      ],
+      "fecha_creacion": "2026-05-13",
+      "puestos": [
+        {
+          "puesto_id": "P10",
+          "orden": 1,
+          "drogeria": "DROGUERÍA SAN CARLOS",
+          "direccion": "CL 72 #15-30",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1001",
+              "codigo": "001",
+              "nombre": "Loratadina",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1002",
+              "codigo": "002",
+              "nombre": "Acetaminofén",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P20",
+          "orden": 2,
+          "drogeria": "FARMACIA CHAPINERO",
+          "direccion": "CRA 13 #57-20",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1003",
+              "codigo": "001",
+              "nombre": "Ibuprofeno",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1004",
+              "codigo": "002",
+              "nombre": "Amoxicilina",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P30",
+          "orden": 3,
+          "drogeria": "DROGAS EL REMATE",
+          "direccion": "AV 19 #68-45",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1005",
+              "codigo": "001",
+              "nombre": "Vitamina C",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1006",
+              "codigo": "002",
+              "nombre": "Omeprazol 20mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P40",
+          "orden": 4,
+          "drogeria": "BOTICA CENTRAL",
+          "direccion": "CL 63 #11-22",
+          "ciudad": "Bogotá",
+          "estado": "en_proceso",
+          "inicio": "10:16:11",
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 1,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [
+            {
+              "sell_id": "SELL-1111",
+              "hora": "10:16:11",
+              "fecha": "2026-05-20",
+              "cubeta": "MET101",
+              "producto": "Metformina 850mg",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "📦 Metformina 850mg → BOTICA CENTRAL registrado",
+              "puesto_id": "P40",
+              "drogeria": "BOTICA CENTRAL"
+            }
+          ],
+          "productos": [
+            {
+              "sell_id": "SELL-1007",
+              "codigo": "001",
+              "nombre": "Metformina 850mg",
+              "actual": 1,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1008",
+              "codigo": "002",
+              "nombre": "Simvastatina 20mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P50",
+          "orden": 5,
+          "drogeria": "MEDICAMENTOS EXPRESS",
+          "direccion": "CRA 7 #45-10",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1009",
+              "codigo": "001",
+              "nombre": "Calcio + D3",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1010",
+              "codigo": "002",
+              "nombre": "Speed max",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P60",
+          "orden": 6,
+          "drogeria": "FARMAPLUS NORTE",
+          "direccion": "CL 100 #18-55",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1011",
+              "codigo": "001",
+              "nombre": "AguaBrisa1000ml",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1012",
+              "codigo": "002",
+              "nombre": "AguaBrisa280ml",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P70",
+          "orden": 7,
+          "drogeria": "DROGUERÍA LA ESPERANZA",
+          "direccion": "CRA 30 #53-67",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1013",
+              "codigo": "001",
+              "nombre": "Eletrolit Maracuyax12",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1014",
+              "codigo": "002",
+              "nombre": "PedialyteManzana 60",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P80",
+          "orden": 8,
+          "drogeria": "SALUD Y VIDA",
+          "direccion": "AV 68 #22-14",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1015",
+              "codigo": "001",
+              "nombre": "Amper Bleesd",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1016",
+              "codigo": "002",
+              "nombre": "Amper Predator",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P90",
+          "orden": 9,
+          "drogeria": "FARMACIA NUEVO MILENIO",
+          "direccion": "CL 80 #30-08",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1017",
+              "codigo": "001",
+              "nombre": "Tramadol600mg",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1018",
+              "codigo": "002",
+              "nombre": "Oftalmico Refresh",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P100",
+          "orden": 10,
+          "drogeria": "DROGAS EL PORVENIR",
+          "direccion": "CRA 24 #61-33",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1019",
+              "codigo": "001",
+              "nombre": "Papel Higienico Alcochamax",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1020",
+              "codigo": "002",
+              "nombre": "Dte Balance V8",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P110",
+          "orden": 11,
+          "drogeria": "SUPERFARMA TEUSAQUILLO",
+          "direccion": "CL 34 #16-78",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1021",
+              "codigo": "001",
+              "nombre": "Loratadina",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1022",
+              "codigo": "002",
+              "nombre": "Ibuprofeno",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P120",
+          "orden": 12,
+          "drogeria": "DROGUERÍA SAN NICOLÁS",
+          "direccion": "CRA 50 #71-20",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1023",
+              "codigo": "001",
+              "nombre": "Acetaminofén",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1024",
+              "codigo": "002",
+              "nombre": "Vitamina C",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P130",
+          "orden": 13,
+          "drogeria": "FARMACENTER USAQUÉN",
+          "direccion": "CL 119 #9-15",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1025",
+              "codigo": "001",
+              "nombre": "Speed max",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1026",
+              "codigo": "002",
+              "nombre": "Omeprazol 20mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P140",
+          "orden": 14,
+          "drogeria": "DROGAS LA REBAJA NORTE",
+          "direccion": "AV 9 #116-30",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1027",
+              "codigo": "001",
+              "nombre": "Amoxicilina",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1028",
+              "codigo": "002",
+              "nombre": "Calcio + D3",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P150",
+          "orden": 15,
+          "drogeria": "BOTICA EL LAGO",
+          "direccion": "CL 77 #52-41",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1029",
+              "codigo": "001",
+              "nombre": "Metformina 850mg",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1030",
+              "codigo": "002",
+              "nombre": "Simvastatina 20mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        }
+      ],
+      "unidades_escaneadas": 0
+    },
+    "R26": {
+      "usuario": null,
+      "planilla": "000262",
+      "ciudad": "Bogotá",
+      "es_masiva": true,
+      "productos": [],
+      "selladas_total": 0,
+      "selladas_actual": 12,
+      "cubetas_escaneadas": [
+        "LOR101",
+        "LOR102",
+        "ACE101",
+        "ACE102",
+        "IBU101",
+        "VIT101",
+        "VIT102",
+        "IBU102",
+        "SPE101",
+        "SPE102",
+        "AGU101",
+        "AGU102"
+      ],
+      "errores": 0,
+      "inicio": "17:54:59",
+      "fin": null,
+      "duracion": null,
+      "estado": "en_proceso",
+      "historial": [
+        {
+          "sell_id": "SELL-1061",
+          "hora": "17:54:59",
+          "cubeta": "LOR101",
+          "producto": "Loratadina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Loratadina → GRAN FARMACIA SUBA CENTRO registrado",
+          "puesto_id": "P10",
+          "drogeria": "GRAN FARMACIA SUBA CENTRO"
+        },
+        {
+          "sell_id": "SELL-1062",
+          "hora": "17:55:06",
+          "cubeta": "LOR102",
+          "producto": "Loratadina",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Loratadina completado en GRAN FARMACIA SUBA CENTRO!",
+          "puesto_id": "P10",
+          "drogeria": "GRAN FARMACIA SUBA CENTRO"
+        },
+        {
+          "sell_id": "SELL-1063",
+          "hora": "17:55:24",
+          "cubeta": "ACE101",
+          "producto": "Acetaminofén",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Acetaminofén → GRAN FARMACIA SUBA CENTRO registrado",
+          "puesto_id": "P10",
+          "drogeria": "GRAN FARMACIA SUBA CENTRO"
+        },
+        {
+          "sell_id": "SELL-1064",
+          "hora": "17:55:34",
+          "cubeta": "ACE102",
+          "producto": "Acetaminofén",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Acetaminofén completado en GRAN FARMACIA SUBA CENTRO!",
+          "puesto_id": "P10",
+          "drogeria": "GRAN FARMACIA SUBA CENTRO"
+        },
+        {
+          "sell_id": "SELL-1107",
+          "hora": "22:03:52",
+          "fecha": "2026-05-19",
+          "cubeta": "IBU101",
+          "producto": "Ibuprofeno",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Ibuprofeno → MEDICAMENTOS TIBABUYES registrado",
+          "puesto_id": "P20",
+          "drogeria": "MEDICAMENTOS TIBABUYES"
+        },
+        {
+          "sell_id": "SELL-1114",
+          "hora": "10:32:24",
+          "fecha": "2026-05-25",
+          "cubeta": "VIT101",
+          "producto": "Vitamina C",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Vitamina C → MEDICAMENTOS TIBABUYES registrado",
+          "puesto_id": "P20",
+          "drogeria": "MEDICAMENTOS TIBABUYES"
+        },
+        {
+          "sell_id": "SELL-1115",
+          "hora": "10:32:27",
+          "fecha": "2026-05-25",
+          "cubeta": "VIT102",
+          "producto": "Vitamina C",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Vitamina C completado en MEDICAMENTOS TIBABUYES!",
+          "puesto_id": "P20",
+          "drogeria": "MEDICAMENTOS TIBABUYES"
+        },
+        {
+          "sell_id": "SELL-1116",
+          "hora": "10:32:35",
+          "fecha": "2026-05-25",
+          "cubeta": "IBU102",
+          "producto": "Ibuprofeno",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Ibuprofeno completado en MEDICAMENTOS TIBABUYES!",
+          "puesto_id": "P20",
+          "drogeria": "MEDICAMENTOS TIBABUYES"
+        },
+        {
+          "sell_id": "SELL-1117",
+          "hora": "10:32:46",
+          "fecha": "2026-05-25",
+          "cubeta": "SPE101",
+          "producto": "Speed max",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 Speed max → DROGUERÍA RINCÓN DE SUBA registrado",
+          "puesto_id": "P30",
+          "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+        },
+        {
+          "sell_id": "SELL-1118",
+          "hora": "10:32:48",
+          "fecha": "2026-05-25",
+          "cubeta": "SPE102",
+          "producto": "Speed max",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡Speed max completado en DROGUERÍA RINCÓN DE SUBA!",
+          "puesto_id": "P30",
+          "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+        },
+        {
+          "sell_id": "SELL-1119",
+          "hora": "10:32:51",
+          "fecha": "2026-05-25",
+          "cubeta": "AGU101",
+          "producto": "AguaBrisa1000ml",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "📦 AguaBrisa1000ml → DROGUERÍA RINCÓN DE SUBA registrado",
+          "puesto_id": "P30",
+          "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+        },
+        {
+          "sell_id": "SELL-1120",
+          "hora": "10:32:53",
+          "fecha": "2026-05-25",
+          "cubeta": "AGU102",
+          "producto": "AguaBrisa1000ml",
+          "cantidad": 1,
+          "error": false,
+          "mensaje": "🎯 ¡AguaBrisa1000ml completado en DROGUERÍA RINCÓN DE SUBA!",
+          "puesto_id": "P30",
+          "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+        }
+      ],
+      "fecha_creacion": "2026-05-13",
+      "puestos": [
+        {
+          "puesto_id": "P10",
+          "orden": 1,
+          "drogeria": "GRAN FARMACIA SUBA CENTRO",
+          "direccion": "CRA 91 #145-30",
+          "ciudad": "Bogotá",
+          "estado": "finalizada",
+          "inicio": "17:54:59",
+          "fin": "17:55:34",
+          "duracion": "0m 35s",
+          "selladas_actual": 4,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [
+            {
+              "sell_id": "SELL-1061",
+              "hora": "17:54:59",
+              "cubeta": "LOR101",
+              "producto": "Loratadina",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "📦 Loratadina → GRAN FARMACIA SUBA CENTRO registrado",
+              "puesto_id": "P10",
+              "drogeria": "GRAN FARMACIA SUBA CENTRO"
+            },
+            {
+              "sell_id": "SELL-1062",
+              "hora": "17:55:06",
+              "cubeta": "LOR102",
+              "producto": "Loratadina",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "🎯 ¡Loratadina completado en GRAN FARMACIA SUBA CENTRO!",
+              "puesto_id": "P10",
+              "drogeria": "GRAN FARMACIA SUBA CENTRO"
+            },
+            {
+              "sell_id": "SELL-1063",
+              "hora": "17:55:24",
+              "cubeta": "ACE101",
+              "producto": "Acetaminofén",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "📦 Acetaminofén → GRAN FARMACIA SUBA CENTRO registrado",
+              "puesto_id": "P10",
+              "drogeria": "GRAN FARMACIA SUBA CENTRO"
+            },
+            {
+              "sell_id": "SELL-1064",
+              "hora": "17:55:34",
+              "cubeta": "ACE102",
+              "producto": "Acetaminofén",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "🎯 ¡Acetaminofén completado en GRAN FARMACIA SUBA CENTRO!",
+              "puesto_id": "P10",
+              "drogeria": "GRAN FARMACIA SUBA CENTRO"
+            }
+          ],
+          "productos": [
+            {
+              "sell_id": "SELL-1031",
+              "codigo": "001",
+              "nombre": "Loratadina",
+              "actual": 2,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1032",
+              "codigo": "002",
+              "nombre": "Acetaminofén",
+              "actual": 2,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P20",
+          "orden": 2,
+          "drogeria": "MEDICAMENTOS TIBABUYES",
+          "direccion": "CL 131 #103-22",
+          "ciudad": "Bogotá",
+          "estado": "finalizada",
+          "inicio": "22:03:52",
+          "fin": "10:32:35",
+          "duracion": "-692m 43s",
+          "selladas_actual": 4,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [
+            {
+              "sell_id": "SELL-1107",
+              "hora": "22:03:52",
+              "fecha": "2026-05-19",
+              "cubeta": "IBU101",
+              "producto": "Ibuprofeno",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "📦 Ibuprofeno → MEDICAMENTOS TIBABUYES registrado",
+              "puesto_id": "P20",
+              "drogeria": "MEDICAMENTOS TIBABUYES"
+            },
+            {
+              "sell_id": "SELL-1114",
+              "hora": "10:32:24",
+              "fecha": "2026-05-25",
+              "cubeta": "VIT101",
+              "producto": "Vitamina C",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "📦 Vitamina C → MEDICAMENTOS TIBABUYES registrado",
+              "puesto_id": "P20",
+              "drogeria": "MEDICAMENTOS TIBABUYES"
+            },
+            {
+              "sell_id": "SELL-1115",
+              "hora": "10:32:27",
+              "fecha": "2026-05-25",
+              "cubeta": "VIT102",
+              "producto": "Vitamina C",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "🎯 ¡Vitamina C completado en MEDICAMENTOS TIBABUYES!",
+              "puesto_id": "P20",
+              "drogeria": "MEDICAMENTOS TIBABUYES"
+            },
+            {
+              "sell_id": "SELL-1116",
+              "hora": "10:32:35",
+              "fecha": "2026-05-25",
+              "cubeta": "IBU102",
+              "producto": "Ibuprofeno",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "🎯 ¡Ibuprofeno completado en MEDICAMENTOS TIBABUYES!",
+              "puesto_id": "P20",
+              "drogeria": "MEDICAMENTOS TIBABUYES"
+            }
+          ],
+          "productos": [
+            {
+              "sell_id": "SELL-1033",
+              "codigo": "001",
+              "nombre": "Ibuprofeno",
+              "actual": 2,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1034",
+              "codigo": "002",
+              "nombre": "Vitamina C",
+              "actual": 2,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P30",
+          "orden": 3,
+          "drogeria": "DROGUERÍA RINCÓN DE SUBA",
+          "direccion": "CRA 115 #135-18",
+          "ciudad": "Bogotá",
+          "estado": "finalizada",
+          "inicio": "10:32:46",
+          "fin": "10:32:53",
+          "duracion": "0m 7s",
+          "selladas_actual": 4,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [
+            {
+              "sell_id": "SELL-1117",
+              "hora": "10:32:46",
+              "fecha": "2026-05-25",
+              "cubeta": "SPE101",
+              "producto": "Speed max",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "📦 Speed max → DROGUERÍA RINCÓN DE SUBA registrado",
+              "puesto_id": "P30",
+              "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+            },
+            {
+              "sell_id": "SELL-1118",
+              "hora": "10:32:48",
+              "fecha": "2026-05-25",
+              "cubeta": "SPE102",
+              "producto": "Speed max",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "🎯 ¡Speed max completado en DROGUERÍA RINCÓN DE SUBA!",
+              "puesto_id": "P30",
+              "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+            },
+            {
+              "sell_id": "SELL-1119",
+              "hora": "10:32:51",
+              "fecha": "2026-05-25",
+              "cubeta": "AGU101",
+              "producto": "AguaBrisa1000ml",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "📦 AguaBrisa1000ml → DROGUERÍA RINCÓN DE SUBA registrado",
+              "puesto_id": "P30",
+              "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+            },
+            {
+              "sell_id": "SELL-1120",
+              "hora": "10:32:53",
+              "fecha": "2026-05-25",
+              "cubeta": "AGU102",
+              "producto": "AguaBrisa1000ml",
+              "cantidad": 1,
+              "error": false,
+              "mensaje": "🎯 ¡AguaBrisa1000ml completado en DROGUERÍA RINCÓN DE SUBA!",
+              "puesto_id": "P30",
+              "drogeria": "DROGUERÍA RINCÓN DE SUBA"
+            }
+          ],
+          "productos": [
+            {
+              "sell_id": "SELL-1035",
+              "codigo": "001",
+              "nombre": "Speed max",
+              "actual": 2,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1036",
+              "codigo": "002",
+              "nombre": "AguaBrisa1000ml",
+              "actual": 2,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P40",
+          "orden": 4,
+          "drogeria": "FARMASALUD SUBA",
+          "direccion": "AV SUBA #110-44",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1037",
+              "codigo": "001",
+              "nombre": "Amoxicilina",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1038",
+              "codigo": "002",
+              "nombre": "Omeprazol 20mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P50",
+          "orden": 5,
+          "drogeria": "BOTICA COMPARTIR",
+          "direccion": "CL 128 #91-55",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1039",
+              "codigo": "001",
+              "nombre": "Calcio + D3",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1040",
+              "codigo": "002",
+              "nombre": "Metformina 850mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P60",
+          "orden": 6,
+          "drogeria": "DROGAS VILLA DEL PRADO",
+          "direccion": "CRA 58 #167-10",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1041",
+              "codigo": "001",
+              "nombre": "Tramadol600mg",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1042",
+              "codigo": "002",
+              "nombre": "Oftalmico Refresh",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P70",
+          "orden": 7,
+          "drogeria": "FARMACIA LISBOA",
+          "direccion": "CL 152 #87-33",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1043",
+              "codigo": "001",
+              "nombre": "Simvastatina 20mg",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1044",
+              "codigo": "002",
+              "nombre": "Dte Balance V8",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P80",
+          "orden": 8,
+          "drogeria": "DROGUERÍA CASABLANCA SUBA",
+          "direccion": "CRA 100 #141-20",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1045",
+              "codigo": "001",
+              "nombre": "Amper Bleesd",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1046",
+              "codigo": "002",
+              "nombre": "Amper Predator",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P90",
+          "orden": 9,
+          "drogeria": "SUPERFARMA OUTLET SUBA",
+          "direccion": "AV SUBA #132-15",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1047",
+              "codigo": "001",
+              "nombre": "PedialyteManzana 60",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1048",
+              "codigo": "002",
+              "nombre": "Eletrolit Maracuyax12",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P100",
+          "orden": 10,
+          "drogeria": "DROGAS NUEVA TIBABUYES",
+          "direccion": "CL 140 #115-08",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1049",
+              "codigo": "001",
+              "nombre": "AguaBrisa280ml",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1050",
+              "codigo": "002",
+              "nombre": "Papel Higienico Alcochamax",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P110",
+          "orden": 11,
+          "drogeria": "MEDICAMENTOS SAN CARLOS SUBA",
+          "direccion": "CRA 106 #149-44",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1051",
+              "codigo": "001",
+              "nombre": "Loratadina",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1052",
+              "codigo": "002",
+              "nombre": "Speed max",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P120",
+          "orden": 12,
+          "drogeria": "FARMACENTER NIZA",
+          "direccion": "CL 127 #53-30",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1053",
+              "codigo": "001",
+              "nombre": "Ibuprofeno",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1054",
+              "codigo": "002",
+              "nombre": "Vitamina C",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P130",
+          "orden": 13,
+          "drogeria": "DROGUERÍA NUEVO RECUERDO",
+          "direccion": "CRA 78 #156-22",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1055",
+              "codigo": "001",
+              "nombre": "Acetaminofén",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1056",
+              "codigo": "002",
+              "nombre": "Omeprazol 20mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P140",
+          "orden": 14,
+          "drogeria": "SALUD Y FARMA LA GAITANA",
+          "direccion": "CL 162 #98-15",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1057",
+              "codigo": "001",
+              "nombre": "Calcio + D3",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1058",
+              "codigo": "002",
+              "nombre": "Amoxicilina",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        },
+        {
+          "puesto_id": "P150",
+          "orden": 15,
+          "drogeria": "DROGAS PINOS DE SUBA",
+          "direccion": "CRA 91 #159-40",
+          "ciudad": "Bogotá",
+          "estado": "pendiente",
+          "inicio": null,
+          "fin": null,
+          "duracion": null,
+          "selladas_actual": 0,
+          "selladas_total": 4,
+          "cubetas_escaneadas": [],
+          "errores": 0,
+          "historial": [],
+          "productos": [
+            {
+              "sell_id": "SELL-1059",
+              "codigo": "001",
+              "nombre": "Tramadol600mg",
+              "actual": 0,
+              "total": 2
+            },
+            {
+              "sell_id": "SELL-1060",
+              "codigo": "002",
+              "nombre": "Metformina 850mg",
+              "actual": 0,
+              "total": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "usuarios": [
+    {
+      "username": "admin",
+      "password": "scrypt:32768:8:1$k3rEwKp4mU94FFnB$4237789712b97a71d5954d5c68cb88293d9d15a7e75ed3db3735bd4cda65ee31c6a9f8bb3c0060c791b4849a15dadeb489bdcada8715b15c0fe7904c9b38b028",
+      "rol": "admin",
+      "ruta": null,
+      "nombre_completo": "Administrador",
+      "cargo": "Administrador",
+      "turno": "henry",
+      "activo": true,
+      "fecha_creacion": "2026-05-08"
+    },
+    {
+      "username": "operario1",
+      "password": "scrypt:32768:8:1$OwMo6WdMN3aLSgKJ$a32579259933d2fb62312e3637e629a49eb136f8fb67230caffcd7a0d151edab81c2aa265bb3ee99615b84aef2b9552b7a64b125b2ec5f4540a8684fb1cc8921",
+      "rol": "operario",
+      "ruta": "R24",
+      "nombre_completo": "Operario1",
+      "cargo": "Operario de bodega",
+      "turno": "henry",
+      "activo": true,
+      "fecha_creacion": "2026-05-08"
+    },
+    {
+      "username": "operario2",
+      "password": "scrypt:32768:8:1$BSurgPr6jdMxVmze$58e267fa7d28bd6c6b6aff0639bcd7d8cb5bf019243596f9f506a9b6a95bd136d8f45655b135123a2b8dbbb6c4e3ad8d38eaaba6e1e21bcbbb08a66f7111d4d8",
+      "rol": "operario",
+      "ruta": "R20",
+      "nombre_completo": "Operario2",
+      "cargo": "Operario de bodega",
+      "turno": "german",
+      "activo": true,
+      "fecha_creacion": "2026-05-08"
+    },
+    {
+      "username": "operario3",
+      "password": "scrypt:32768:8:1$5333cHdeBC6Zzq3T$99a2c88d42a37e6d35b3487f4088073c1e0beb8fbfc8c7c829a08db5bca335d7f3874bd3ac15e3effff98a1aa004913e7fcbcb6c8dc5dfc3edd5dcfd599d8e03",
+      "rol": "operario",
+      "ruta": "R20",
+      "nombre_completo": "Operario3",
+      "cargo": "Operario de bodega",
+      "turno": "jhonny",
+      "activo": true,
+      "fecha_creacion": "2026-05-08"
+    },
+    {
+      "username": "operario4",
+      "password": "scrypt:32768:8:1$7aOKmqMBWzYKt1ZM$9e00718f9a5b4c73c6afd11de99931aefa90c6932399a96dd02ba3a430b1649a85f534e2d33488c342edf41a036ad5603a955639ba9171dfdc42a94ea25a657b",
+      "rol": "operario",
+      "ruta": "R21",
+      "nombre_completo": "Operario4",
+      "cargo": "Operario de bodega",
+      "turno": "henry",
+      "activo": true,
+      "fecha_creacion": "2026-05-08"
+    },
+    {
+      "username": "operario5",
+      "password": "scrypt:32768:8:1$drrj5N7TfYPRFQhh$901ba809dd99be120335fde589ba7058a1d374b46d0d42ef8eb326be6f8f438daafb08021298df7a6998715a14dd4b963893782fc5b31529beb29cf27b4a9b67",
+      "rol": "operario",
+      "ruta": "R22",
+      "nombre_completo": "Operario5",
+      "cargo": "Operario de bodega",
+      "turno": "german",
+      "activo": true,
+      "fecha_creacion": "2026-05-08"
+    },
+    {
+      "username": "operario6",
+      "password": "scrypt:32768:8:1$Qrq3hmigmPui8lLF$57e2b9d6107d7cddf6d9e705a2b3501c18f4eabc7381f6cace0f3df21e63e94569162380bf00faf178d982f7a558ee7b288c26e1efd120274701f4e625ce7e79",
+      "rol": "operario",
+      "ruta": "R23",
+      "nombre_completo": "Operario6",
+      "cargo": "Operario de bodega",
+      "turno": "jhonny",
+      "activo": true,
+      "fecha_creacion": "2026-05-08"
+    },
+    {
+      "username": "nelson.lopez",
+      "password": "scrypt:32768:8:1$URK5OleKVyJpka2L$736f2b4a3db14fc855a9b5e55441894f16c98a9d6d203532c7f5e2a79040d7fc1d403de7edf58f4fc69446d317ae0bcfaf2dfd81d954195a2e98c71a55e46852",
+      "rol": "operario",
+      "ruta": "R24",
+      "nombre_completo": "Nelson Arturo Lopez marroquin",
+      "cargo": "Operario de bodega",
+      "turno": "henry",
+      "activo": true,
+      "fecha_creacion": "2026-05-10"
+    }
+  ],
+  "solicitudes": [
+    {
+      "id": "5DCCC5E0",
+      "usuario": "admin",
+      "ruta_id": "R23",
+      "tipo": "no_encontrado",
+      "accion": "esperar",
+      "observacion": "no se encuentra sellada motivo represamiento de mercancia",
+      "hora": "19:33:50",
+      "fecha": "2026-05-12",
+      "leida": true,
+      "estado": "aprobada",
+      "admin_nota": "se autoriza al funcionario despachar la sellada con rotulo manual firma Alberto R",
+      "fecha_resolucion": "2026-05-12",
+      "hora_resolucion": "19:35:02",
+      "admin_usuario": "admin"
+    },
+    {
+      "id": "972D99C5",
+      "usuario": "admin",
+      "ruta_id": "R21",
+      "tipo": "no_encontrado",
+      "accion": "sacar",
+      "observacion": "na",
+      "hora": "10:32:46",
+      "fecha": "2026-05-20",
+      "leida": true,
+      "estado": "aprobada",
+      "admin_nota": "Aprobada por administrador",
+      "fecha_resolucion": "2026-05-20",
+      "hora_resolucion": "10:35:16",
+      "admin_usuario": "admin"
+    }
+  ],
+  "auditoria": [
+    {
+      "id": "E1BD02AE",
+      "fecha": "2026-05-10",
+      "hora": "11:35:27",
+      "usuario": "admin",
+      "rol": "admin",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "CEB4E410",
+      "fecha": "2026-05-10",
+      "hora": "11:53:37",
+      "usuario": "admin",
+      "rol": "admin",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "150BE2BC",
+      "fecha": "2026-05-10",
+      "hora": "11:56:37",
+      "usuario": "admin",
+      "rol": "admin",
+      "accion": "CREAR_USUARIO",
+      "detalle": "Usuario nelson.lopez (operario) creado",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "51533BEB",
+      "fecha": "2026-05-10",
+      "hora": "11:57:28",
+      "usuario": "admin",
+      "rol": "admin",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "4D858EA5",
+      "fecha": "2026-05-10",
+      "hora": "11:57:39",
+      "usuario": "nelson.lopez",
+      "rol": "operario",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: operario",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "858766D3",
+      "fecha": "2026-05-10",
+      "hora": "12:00:32",
+      "usuario": "nelson.lopez",
+      "rol": "operario",
+      "accion": "RUTA_FINALIZADA",
+      "detalle": "Ruta R18 completada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "F766D750",
+      "fecha": "2026-05-10",
+      "hora": "12:00:45",
+      "usuario": "nelson.lopez",
+      "rol": "operario",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "CFA94D7A",
+      "fecha": "2026-05-10",
+      "hora": "12:00:53",
+      "usuario": "admin",
+      "rol": "admin",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "6EBA0716",
+      "fecha": "2026-05-10",
+      "hora": "12:04:00",
+      "usuario": "admin",
+      "rol": "admin",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "96B08CD3",
+      "fecha": "2026-05-10",
+      "hora": "12:04:08",
+      "usuario": "operario1",
+      "rol": "operario",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: operario",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "07CF9625",
+      "fecha": "2026-05-10",
+      "hora": "12:04:18",
+      "usuario": "operario1",
+      "rol": "operario",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "2F01E6A0",
+      "fecha": "2026-05-10",
+      "hora": "18:08:48",
+      "usuario": "admin",
+      "rol": "admin",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "04BFB10B",
+      "fecha": "2026-05-10",
+      "hora": "19:13:05",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "5F18598C",
+      "fecha": "2026-05-10",
+      "hora": "19:13:49",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "9DB6F99A",
+      "fecha": "2026-05-10",
+      "hora": "19:28:45",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "42B798B0",
+      "fecha": "2026-05-10",
+      "hora": "19:29:34",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "69C9927D",
+      "fecha": "2026-05-11",
+      "hora": "07:36:29",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "192.168.0.28"
+    },
+    {
+      "id": "BD9546F3",
+      "fecha": "2026-05-11",
+      "hora": "17:05:46",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "947845D9",
+      "fecha": "2026-05-11",
+      "hora": "17:06:16",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "7D163EC7",
+      "fecha": "2026-05-11",
+      "hora": "19:38:15",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "192.168.0.28"
+    },
+    {
+      "id": "42841132",
+      "fecha": "2026-05-11",
+      "hora": "19:39:18",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "192.168.0.28"
+    },
+    {
+      "id": "7B4F8ED0",
+      "fecha": "2026-05-12",
+      "hora": "07:09:00",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "4C7CC00D",
+      "fecha": "2026-05-12",
+      "hora": "07:26:01",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "B7D2228A",
+      "fecha": "2026-05-12",
+      "hora": "07:26:08",
+      "usuario": "nelson.lopez",
+      "rol": "operario",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: operario",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "0F397768",
+      "fecha": "2026-05-12",
+      "hora": "07:26:21",
+      "usuario": "nelson.lopez",
+      "rol": "operario",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "F6484030",
+      "fecha": "2026-05-12",
+      "hora": "07:26:29",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "61730F33",
+      "fecha": "2026-05-12",
+      "hora": "07:27:59",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "ASIGNAR_RUTA",
+      "detalle": "Ruta R20 → operario2",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "B03E4679",
+      "fecha": "2026-05-12",
+      "hora": "07:28:04",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "C60620FE",
+      "fecha": "2026-05-12",
+      "hora": "07:28:10",
+      "usuario": "operario2",
+      "rol": "operario",
+      "turno": "german",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: operario",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "D8041D12",
+      "fecha": "2026-05-12",
+      "hora": "07:30:56",
+      "usuario": "operario2",
+      "rol": "operario",
+      "turno": "german",
+      "accion": "RUTA_FINALIZADA",
+      "detalle": "Ruta R20 completada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "A14C55D7",
+      "fecha": "2026-05-12",
+      "hora": "07:31:11",
+      "usuario": "operario2",
+      "rol": "operario",
+      "turno": "german",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "AAF245BD",
+      "fecha": "2026-05-12",
+      "hora": "07:31:20",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "F81167E9",
+      "fecha": "2026-05-12",
+      "hora": "07:36:49",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "49067ADC",
+      "fecha": "2026-05-12",
+      "hora": "09:49:14",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "E5A677D8",
+      "fecha": "2026-05-12",
+      "hora": "19:12:32",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "B392538F",
+      "fecha": "2026-05-12",
+      "hora": "19:33:50",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "NOVEDAD",
+      "detalle": "Novedad tipo no_encontrado en ruta R23",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "C3B6B32A",
+      "fecha": "2026-05-13",
+      "hora": "07:50:26",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "70BECAE1",
+      "fecha": "2026-05-13",
+      "hora": "17:53:24",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "641EC277",
+      "fecha": "2026-05-13",
+      "hora": "17:53:50",
+      "usuario": "sistema",
+      "rol": "-",
+      "turno": "",
+      "accion": "LOGIN_FALLIDO",
+      "detalle": "Intento fallido: admin1234",
+      "nivel": "warning",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "E75E13C4",
+      "fecha": "2026-05-13",
+      "hora": "17:53:59",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "96B70304",
+      "fecha": "2026-05-13",
+      "hora": "17:55:34",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "PUESTO_FINALIZADO",
+      "detalle": "Ruta R26 puesto P10 — GRAN FARMACIA SUBA CENTRO",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "B6DD6857",
+      "fecha": "2026-05-13",
+      "hora": "18:45:37",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "31D7126A",
+      "fecha": "2026-05-14",
+      "hora": "09:14:56",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "0217FAC4",
+      "fecha": "2026-05-14",
+      "hora": "16:58:30",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "3D6BC004",
+      "fecha": "2026-05-14",
+      "hora": "17:01:00",
+      "usuario": "sistema",
+      "rol": "-",
+      "turno": "",
+      "accion": "LOGIN_FALLIDO",
+      "detalle": "Intento fallido: admin1234",
+      "nivel": "warning",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "91444BC7",
+      "fecha": "2026-05-14",
+      "hora": "17:01:28",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "52EEB4EF",
+      "fecha": "2026-05-14",
+      "hora": "17:01:34",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "94FD843A",
+      "fecha": "2026-05-14",
+      "hora": "17:02:27",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "3B0A2992",
+      "fecha": "2026-05-15",
+      "hora": "07:35:53",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "E3C662D3",
+      "fecha": "2026-05-15",
+      "hora": "07:37:59",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "PUESTO_FINALIZADO",
+      "detalle": "Ruta R24 puesto P10 — DROGUERÍA SAN CARLOS",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "C3306A7C",
+      "fecha": "2026-05-15",
+      "hora": "07:40:43",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "RESETEAR_RUTA",
+      "detalle": "Ruta R18 reseteada",
+      "nivel": "warning",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "80F8ADEE",
+      "fecha": "2026-05-15",
+      "hora": "07:41:12",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "RESETEAR_RUTA",
+      "detalle": "Ruta R20 reseteada",
+      "nivel": "warning",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "E2BEB0B7",
+      "fecha": "2026-05-15",
+      "hora": "07:41:37",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "RESETEAR_RUTA",
+      "detalle": "Ruta R21 reseteada",
+      "nivel": "warning",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "D81C2CAF",
+      "fecha": "2026-05-15",
+      "hora": "07:45:19",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "RUTA_FINALIZADA",
+      "detalle": "Ruta R18 completada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "F4A1D4BE",
+      "fecha": "2026-05-15",
+      "hora": "19:01:58",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "3DE306A8",
+      "fecha": "2026-05-15",
+      "hora": "19:16:59",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "PUESTO_FINALIZADO",
+      "detalle": "Ruta R24 puesto P20 — FARMACIA CHAPINERO",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "7CE9372F",
+      "fecha": "2026-05-16",
+      "hora": "09:10:30",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "3DAFDFDB",
+      "fecha": "2026-05-16",
+      "hora": "17:43:17",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "91557993",
+      "fecha": "2026-05-16",
+      "hora": "17:45:38",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "RUTA_FINALIZADA",
+      "detalle": "Ruta R19 completada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "53D49AE8",
+      "fecha": "2026-05-16",
+      "hora": "17:53:24",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "RESETEAR_RUTA",
+      "detalle": "Ruta R24 reseteada",
+      "nivel": "warning",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "CA4DFAFB",
+      "fecha": "2026-05-16",
+      "hora": "17:54:10",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "EDITAR_USUARIO",
+      "detalle": "Usuario admin actualizado",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "67A27C24",
+      "fecha": "2026-05-16",
+      "hora": "17:55:37",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "ASIGNAR_RUTA",
+      "detalle": "Ruta R24 → nelson.lopez",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "B4B58E7F",
+      "fecha": "2026-05-16",
+      "hora": "18:08:54",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": null,
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "96FBEB0E",
+      "fecha": "2026-05-16",
+      "hora": "18:09:01",
+      "usuario": "operario3",
+      "rol": "operario",
+      "turno": "jhonny",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: operario",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "895D1167",
+      "fecha": "2026-05-16",
+      "hora": "18:11:45",
+      "usuario": "operario3",
+      "rol": "operario",
+      "turno": "jhonny",
+      "accion": "RUTA_FINALIZADA",
+      "detalle": "Ruta R20 completada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "1C31C6C5",
+      "fecha": "2026-05-16",
+      "hora": "18:12:02",
+      "usuario": "operario3",
+      "rol": "operario",
+      "turno": "jhonny",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "EF7565D2",
+      "fecha": "2026-05-16",
+      "hora": "18:12:08",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "ED64CE83",
+      "fecha": "2026-05-16",
+      "hora": "18:12:50",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "ASIGNAR_RUTA",
+      "detalle": "Ruta R20 → operario3",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "853415AD",
+      "fecha": "2026-05-16",
+      "hora": "18:18:09",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "9384CD59",
+      "fecha": "2026-05-16",
+      "hora": "18:20:44",
+      "usuario": "sistema",
+      "rol": "-",
+      "turno": "",
+      "accion": "LOGIN_FALLIDO",
+      "detalle": "Intento fallido: admi",
+      "nivel": "warning",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "2A66D400",
+      "fecha": "2026-05-16",
+      "hora": "18:20:51",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "13A79B38",
+      "fecha": "2026-05-16",
+      "hora": "19:40:36",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "56CD0869",
+      "fecha": "2026-05-16",
+      "hora": "19:40:47",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "23F11A9E",
+      "fecha": "2026-05-16",
+      "hora": "19:42:53",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "7E0376BF",
+      "fecha": "2026-05-16",
+      "hora": "19:43:09",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "730CB31B",
+      "fecha": "2026-05-16",
+      "hora": "19:48:58",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "D0E0191A",
+      "fecha": "2026-05-18",
+      "hora": "16:57:45",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "B56BD45A",
+      "fecha": "2026-05-18",
+      "hora": "16:58:31",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "961445F5",
+      "fecha": "2026-05-18",
+      "hora": "17:01:04",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "71FEB039",
+      "fecha": "2026-05-18",
+      "hora": "17:02:35",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "RESETEAR_RUTA",
+      "detalle": "Ruta R19 reseteada",
+      "nivel": "warning",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "10A3F694",
+      "fecha": "2026-05-18",
+      "hora": "17:02:58",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "RESETEAR_RUTA",
+      "detalle": "Ruta R20 reseteada",
+      "nivel": "warning",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "0EB38604",
+      "fecha": "2026-05-18",
+      "hora": "17:06:46",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "6320C710",
+      "fecha": "2026-05-19",
+      "hora": "21:22:14",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "57C9D391",
+      "fecha": "2026-05-19",
+      "hora": "21:31:55",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "D046912C",
+      "fecha": "2026-05-19",
+      "hora": "22:13:55",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "508F9704",
+      "fecha": "2026-05-20",
+      "hora": "10:03:24",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "0C067941",
+      "fecha": "2026-05-20",
+      "hora": "10:08:16",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "ASIGNAR_RUTA",
+      "detalle": "Ruta R24 → operario1",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "5FED35C4",
+      "fecha": "2026-05-20",
+      "hora": "10:15:09",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "6A1A464F",
+      "fecha": "2026-05-20",
+      "hora": "10:15:18",
+      "usuario": "operario1",
+      "rol": "operario",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: operario",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "24298A3C",
+      "fecha": "2026-05-20",
+      "hora": "10:18:53",
+      "usuario": "operario1",
+      "rol": "operario",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "DCF9C9AD",
+      "fecha": "2026-05-20",
+      "hora": "10:19:01",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "8E0B2972",
+      "fecha": "2026-05-20",
+      "hora": "10:32:46",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "NOVEDAD",
+      "detalle": "Novedad tipo no_encontrado en ruta R21",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "5862434F",
+      "fecha": "2026-05-20",
+      "hora": "10:35:16",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "APROBAR_NOVEDAD",
+      "detalle": "Novedad 972D99C5 aprobada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "337439E4",
+      "fecha": "2026-05-20",
+      "hora": "10:40:50",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "ASIGNAR_RUTA",
+      "detalle": "Ruta R24 → operario1",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "34A7586B",
+      "fecha": "2026-05-20",
+      "hora": "10:41:05",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "ASIGNAR_RUTA",
+      "detalle": "Ruta R24 → operario1",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "547002C9",
+      "fecha": "2026-05-20",
+      "hora": "12:10:48",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "E831BE10",
+      "fecha": "2026-05-20",
+      "hora": "18:27:23",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "46D71CE5",
+      "fecha": "2026-05-25",
+      "hora": "10:31:36",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "49099963",
+      "fecha": "2026-05-25",
+      "hora": "10:32:35",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "PUESTO_FINALIZADO",
+      "detalle": "Ruta R26 puesto P20 — MEDICAMENTOS TIBABUYES",
+      "nivel": "info",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "CB272BAB",
+      "fecha": "2026-05-25",
+      "hora": "10:32:53",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "PUESTO_FINALIZADO",
+      "detalle": "Ruta R26 puesto P30 — DROGUERÍA RINCÓN DE SUBA",
+      "nivel": "info",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "2349CFE2",
+      "fecha": "2026-05-25",
+      "hora": "10:33:48",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "192.168.0.29"
+    },
+    {
+      "id": "DBB3DC64",
+      "fecha": "2026-06-15",
+      "hora": "21:29:41",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGIN",
+      "detalle": "Acceso exitoso — rol: admin",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "45567982",
+      "fecha": "2026-06-15",
+      "hora": "21:29:50",
+      "usuario": "admin",
+      "rol": "admin",
+      "turno": "henry",
+      "accion": "LOGOUT",
+      "detalle": "Sesión cerrada",
+      "nivel": "info",
+      "ip": "127.0.0.1"
+    }
+  ]
+}

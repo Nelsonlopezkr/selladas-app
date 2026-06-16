@@ -1,0 +1,855 @@
+{% from 'footer.html' import footer %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Ruta {{ ruta_id }} — Coopidrogas</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ── TOPBAR ──────────────────────────────────────────────── -->
+<header class="topbar">
+    <div class="topbar-brand">
+        <div class="brand-icon">💊</div>
+        <span style="font-family:var(--display);font-size:1.05rem;letter-spacing:.05em;">COOPIDROGAS</span>
+        <span class="badge badge-orange" style="font-size:.67rem;">{{ ruta_id }}</span>
+        {% if ruta_actual.get('es_masiva') %}
+        <span class="masiva-chip">⚡ Masiva</span>
+        {% endif %}
+        <span class="badge estado-{{ stats.estado }}" id="badge-estado">
+            <span class="dot-estado dot-{{ stats.estado }}"></span>
+            <span id="lbl-estado">
+                {%- if stats.estado=='pendiente' %}Pendiente
+                {%- elif stats.estado=='en_proceso' %}En proceso
+                {%- else %}Finalizada{%- endif %}
+            </span>
+        </span>
+    </div>
+    <div class="topbar-actions">
+        {% if rol=='admin' %}
+        <a href="/admin" class="btn btn-navy btn-sm">⚙️ Admin</a>
+        {% endif %}
+        <span style="color:var(--text-3);font-size:.78rem;font-weight:600;">👤 {{ usuario }}</span>
+        {% if turno_id %}
+        <span class="turno-chip turno-{{ turno_id }}">{{ turno_info.get('nombre', turno_id) }}</span>
+        {% endif %}
+        <button class="dark-toggle" onclick="toggleDark()" title="Cambiar tema"></button>
+        <a href="/logout" class="btn btn-ghost btn-sm">⏻ Salir</a>
+    </div>
+</header>
+
+<!-- ── OVERLAY DE CARGA ─────────────────────────────────────── -->
+<div id="scan-overlay" class="scan-overlay" style="display:none;">
+    <div class="scan-spinner"></div>
+</div>
+
+<div class="main-wrap">
+<div class="page-content">
+
+<!-- ── INFO RUTA ───────────────────────────────────────────── -->
+<div class="card" style="margin-bottom:14px;">
+
+    {% if rol=='admin' %}
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <label class="field-lbl" style="margin:0;white-space:nowrap;">Ruta activa:</label>
+        <select id="sel-ruta" onchange="cambiarRuta()" style="width:auto;min-width:230px;">
+            {% for r_id, rd in rutas.items() %}
+            <option value="{{ r_id }}" {% if r_id==ruta_id %}selected{% endif %}>
+                {{ r_id }} — {{ rd.drogeria }}{% if rd.get('es_masiva') %} ⚡{% endif %}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endif %}
+
+    <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;">
+        <div>
+            <h1 style="font-family:var(--display);font-size:1.4rem;letter-spacing:.04em;color:var(--text);margin-bottom:10px;line-height:1;">
+                🏪 {{ ruta_actual.drogeria }}
+            </h1>
+            <div class="stat-chips">
+                <div class="stat-chip">📄 Planilla <strong>{{ ruta_actual.planilla }}</strong></div>
+                <div class="stat-chip">📍 <strong>{{ ruta_actual.direccion }}</strong></div>
+                <div class="stat-chip">🌆 <strong>{{ ruta_actual.ciudad }}</strong></div>
+                <div class="stat-chip">📅 <strong>{{ fecha }}</strong></div>
+                <div class="stat-chip">🕒 Inicio <strong id="hora-inicio">{{ ruta_actual.inicio or '--' }}</strong></div>
+                <div class="stat-chip">🏁 Fin <strong id="hora-fin">{{ ruta_actual.fin or '--' }}</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progreso global -->
+    <div style="margin-top:16px;">
+        {% set pct0 = stats.porcentaje %}
+        <div style="display:flex;justify-content:space-between;font-size:.77rem;color:var(--text-3);margin-bottom:6px;">
+            <span style="font-weight:600;">Progreso de selladas</span>
+            <span id="pct-lbl" style="font-family:var(--mono);font-weight:700;color:var(--amber-600);">{{ pct0 }}%</span>
+        </div>
+        <div class="progress-wrap" style="height:10px;">
+            <div class="progress-bar {% if pct0>=100 %}full{% elif pct0>=50 %}mid{% endif %}"
+                 id="barra-main" style="width:{{ pct0 }}%;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── STATS ────────────────────────────────────────────────── -->
+<div class="stats-grid" style="margin-bottom:14px;">
+    <div class="stat-box">
+        <div class="sval" id="st-total">{{ stats.total_items }}</div>
+        <div class="slbl">Total Items</div>
+    </div>
+    <div class="stat-box green">
+        <div class="sval" id="st-comp">{{ stats.completados }}</div>
+        <div class="slbl">Completados</div>
+    </div>
+    <div class="stat-box">
+        <div class="sval" id="st-falt" style="color:var(--text-3);">{{ stats.faltantes }}</div>
+        <div class="slbl">Faltantes</div>
+    </div>
+    <div class="stat-box blue">
+        <div class="sval" id="st-pok">{{ stats.prods_completos }}</div>
+        <div class="slbl">Prods OK</div>
+    </div>
+    <div class="stat-box">
+        <div class="sval" id="st-tprod" style="color:var(--text-3);">{{ stats.total_prods }}</div>
+        <div class="slbl">Total Prods</div>
+    </div>
+    <div class="stat-box red">
+        <div class="sval" id="st-err">{{ stats.errores }}</div>
+        <div class="slbl">Errores</div>
+    </div>
+    <div class="stat-box yellow">
+        <div class="sval" id="st-sell">{{ stats.selladas_actual }}</div>
+        <div class="slbl">Escaneos</div>
+    </div>
+    <div class="stat-box purple">
+        <div class="sval" id="st-pct">{{ stats.porcentaje }}%</div>
+        <div class="slbl">Avance</div>
+    </div>
+</div>
+
+<!-- ── ESCÁNER ───────────────────────────────────────────────── -->
+<div class="card" style="margin-bottom:14px;">
+    <div class="card-header" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+        <span class="card-title">📡 Escáner de Cubetas</span>
+        <span class="badge badge-gray" id="badge-esc">0 escaneos</span>
+    </div>
+    <div class="scanner-wrap">
+        <input type="text" id="scanner" class="scanner-input"
+               placeholder="Escanea o escribe el código de cubeta..."
+               autofocus autocomplete="off" autocorrect="off"
+               autocapitalize="characters" spellcheck="false">
+        <button class="btn btn-primary btn-lg" onclick="escanear()" id="btn-scan">
+            ⚡ Escanear
+        </button>
+    </div>
+    <!-- Flash visual de resultado -->
+    <div id="scan-flash" class="scan-flash"></div>
+    <div class="rotulo-info" id="rotulo" style="margin-top:12px;">
+        <div class="rotulo-grid" id="rotulo-grid"></div>
+    </div>
+</div>
+
+<!-- ── GRID PRINCIPAL ───────────────────────────────────────── -->
+<div class="layout-two">
+
+    <!-- ── Panel izquierdo: Productos -->
+    <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <span class="card-title" style="font-size:.86rem;">📦 Productos de la Ruta</span>
+            <span class="badge badge-blue" id="badge-prods">{{ productos|length }} ítems</span>
+        </div>
+
+        <div class="filter-bar">
+            <input type="text" id="buscar-prod" placeholder="🔍 Buscar producto..."
+                   oninput="filtrarProductos()" style="max-width:220px;font-size:.8rem;">
+            <div class="filter-pills">
+                <button class="pill active" data-filter="todos" onclick="setFiltro(this,'todos')">Todos</button>
+                <button class="pill green"  data-filter="completo"   onclick="setFiltro(this,'completo')">✅ Completos</button>
+                <button class="pill yellow" data-filter="en-proceso" onclick="setFiltro(this,'en-proceso')">🟡 Parciales</button>
+                <button class="pill red"    data-filter="pendiente"  onclick="setFiltro(this,'pendiente')">⬜ Pendientes</button>
+            </div>
+        </div>
+
+        {% if ruta_actual.get('es_masiva') %}
+        <!-- Tabla compacta masiva -->
+        <div class="historial-wrap" style="max-height:none;">
+            <table id="tabla-prods-masiva">
+                <thead>
+                    <tr><th>SELL-ID</th><th>Producto</th><th>Actual</th><th>Total</th><th>%</th><th>Estado</th></tr>
+                </thead>
+                <tbody id="tbody-masiva">
+                {% for p in productos %}
+                {% set pp = ((p.actual/p.total)*100)|int if p.total>0 else 0 %}
+                {% set cls = 'completo' if p.actual>=p.total else ('en-proceso' if p.actual>0 else 'pendiente') %}
+                <tr id="mrow-{{ loop.index0 }}" data-nombre="{{ p.nombre }}" data-estado="{{ cls }}">
+                    <td><span class="sell-id">{{ p.sell_id }}</span></td>
+                    <td style="font-size:.8rem;font-weight:500;">{{ p.nombre }}</td>
+                    <td style="text-align:center;font-family:var(--mono);" id="ma-{{ loop.index0 }}">{{ p.actual }}</td>
+                    <td style="text-align:center;font-family:var(--mono);color:var(--text-3);">{{ p.total }}</td>
+                    <td style="min-width:70px;">
+                        <div class="progress-wrap" style="height:5px;">
+                            <div class="progress-bar {% if pp>=100 %}full{% endif %}"
+                                 id="mp-{{ loop.index0 }}" style="width:{{ pp }}%;"></div>
+                        </div>
+                    </td>
+                    <td id="ms-{{ loop.index0 }}">
+                        {% if p.actual>=p.total %}<span class="badge badge-green">✅ OK</span>
+                        {% elif p.actual>0 %}<span class="badge badge-yellow">🟡 Parcial</span>
+                        {% else %}<span class="badge badge-gray">⬜ Pend.</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <!-- SELLADA LIST — formato lista estructurada compacta -->
+        <div class="sellada-list" id="sellada-list">
+            <div class="sellada-list-header">
+                <div>Producto</div>
+                <div style="text-align:center;">Esperado</div>
+                <div style="text-align:center;">Registrado</div>
+                <div>Progreso</div>
+                <div style="text-align:right;">Estado</div>
+            </div>
+            <div id="sellada-rows">
+            {% for p in productos %}
+            {% set pp = ((p.actual/p.total)*100)|int if p.total>0 else 0 %}
+            {% set cls = 'completo' if p.actual>=p.total else ('en-proceso' if p.actual>0 else 'pendiente') %}
+            <div class="sellada-row {{ cls }}"
+                 data-nombre="{{ p.nombre }}"
+                 data-estado="{{ cls }}"
+                 data-index="{{ loop.index0 }}">
+                <div class="sr-name">
+                    <div>
+                        <div style="font-size:.8rem;font-weight:600;color:var(--text);">{{ p.nombre }}</div>
+                        <div class="sr-sub">{{ p.sell_id }} · cód. {{ p.codigo }}</div>
+                    </div>
+                </div>
+                <div class="sr-num">{{ p.total }}</div>
+                <div class="sr-num {% if p.actual>=p.total %}highlight{% endif %}" id="count-{{ loop.index0 }}">{{ p.actual }}</div>
+                <div class="sr-bar">
+                    <div class="progress-wrap" style="height:5px;">
+                        <div class="progress-bar {% if pp>=100 %}full{% elif pp>0 %}mid{% endif %}"
+                             id="pbar-{{ loop.index0 }}" style="width:{{ pp }}%;"></div>
+                    </div>
+                </div>
+                <div class="sr-status">
+                    {% if p.actual>=p.total %}
+                        <span class="badge badge-green">✅ OK</span>
+                    {% elif p.actual>0 %}
+                        <span class="badge badge-yellow">🟡 Parcial</span>
+                    {% else %}
+                        <span class="badge badge-gray">⬜ Pend.</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            </div>
+            <div id="no-results" style="display:none;padding:22px;text-align:center;color:var(--text-3);font-size:.82rem;">
+                No hay productos que coincidan con el filtro
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── Panel derecho: Historial -->
+    <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <span class="card-title" style="font-size:.86rem;">📋 Historial de Escaneos</span>
+            <span class="badge badge-gray" id="badge-hist">0 registros</span>
+        </div>
+
+        <!-- Filtros de fecha -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <select id="hist-fecha-sel" onchange="filtrarHistorialFecha()"
+                    style="font-size:.78rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;">
+                <option value="">📅 Todos los días</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:4px;font-size:.76rem;color:var(--text-3);cursor:pointer;">
+                <input type="checkbox" id="hist-solo-errores" onchange="filtrarHistorialFecha()" style="cursor:pointer;">
+                Solo errores
+            </label>
+            <span id="hist-filtro-info" style="font-size:.72rem;color:var(--text-4);"></span>
+        </div>
+
+        <div class="historial-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SELL-ID</th><th>Hora</th><th>Cubeta</th>
+                        <th>Producto</th><th>Cant.</th><th>Resultado</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-hist">
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:var(--text-3);padding:26px;font-size:.82rem;">
+                            Sin escaneos — escanea una cubeta para comenzar
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div><!-- /layout-two -->
+</div><!-- /page-content -->
+
+<!-- ── FOOTER ───────────────────────────────────────────────── -->
+{{ footer() }}
+</div><!-- /main-wrap -->
+
+<!-- ── FAB ──────────────────────────────────────────────────── -->
+<button class="help-fab" onclick="abrirModal()">
+    ⚠️ <span>Solicitar Ayuda</span>
+</button>
+
+<!-- ── MODAL NOVEDAD ────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-nov">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span class="modal-title">⚠️ Reportar Novedad al Administrador</span>
+            <button class="modal-close" onclick="cerrarModal()">✕</button>
+        </div>
+        <div class="form-group">
+            <label class="field-lbl">Tipo de novedad</label>
+            <select id="tipo-nov">
+                <option value="no_encontrado">Sellada no encontrada</option>
+                <option value="dano">Producto dañado</option>
+                <option value="faltante">Faltante en bodega</option>
+                <option value="otro">Otro</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+            <label class="field-lbl">Acción sugerida</label>
+            <select id="accion-nov">
+                <option value="esperar">Esperar instrucción del admin</option>
+                <option value="sacar">Sacar del almacén</option>
+                <option value="reemplazar">Reemplazar producto</option>
+                <option value="cancelar">Cancelar ítem</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+            <label class="field-lbl">Observación detallada</label>
+            <textarea id="obs-nov" placeholder="Describe el problema con el mayor detalle posible..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btn-red btn-lg" onclick="enviarNovedad()">📨 Enviar al Admin</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+<audio id="beep-ok"  src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" preload="auto"></audio>
+<audio id="beep-err" src="https://www.soundjay.com/buttons/sounds/beep-10.mp3" preload="auto"></audio>
+
+<script>
+const RUTA_ACTUAL = "{{ ruta_id }}";
+const ES_MASIVA = {{ ruta_actual.get('es_masiva') | tojson }};
+let rutaFinalizada = {{ (ruta_actual.fin is not none) | tojson }};
+let filtroActivo = 'todos';
+let scanCount = {{ stats.selladas_actual }};
+
+/* ── TEMA */
+function toggleDark() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('coop_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+(function() { if (localStorage.getItem('coop_theme') === 'dark') document.body.classList.add('dark'); })();
+
+/* Inicializar badge de escaneos */
+document.getElementById('badge-esc').textContent = scanCount + ' escaneos';
+
+/* ── TOAST */
+function toast(titulo, msg, type = 'success') {
+    const c = document.getElementById('toasts');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+    t.innerHTML = `
+        <span class="toast-icon">${icons[type]||'ℹ️'}</span>
+        <div class="toast-body">
+            <div class="toast-title">${titulo}</div>
+            ${msg ? `<div class="toast-msg">${msg}</div>` : ''}
+        </div>`;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 5000);
+}
+
+/* ── FLASH VISUAL DE RESULTADO */
+function flashScan(type) {
+    const el = document.getElementById('scan-flash');
+    el.className = 'scan-flash flash-' + type;
+    el.style.opacity = '1';
+    setTimeout(() => { el.style.opacity = '0'; }, 500);
+}
+
+/* ── NAVEGACIÓN */
+function cambiarRuta() {
+    window.location.href = '/ruta/' + document.getElementById('sel-ruta').value;
+}
+
+/* ── FILTROS Y BÚSQUEDA */
+function setFiltro(btn, filtro) {
+    document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    filtroActivo = filtro;
+    filtrarProductos();
+}
+
+function filtrarProductos() {
+    const q = (document.getElementById('buscar-prod')?.value || '').toLowerCase();
+
+    if (ES_MASIVA) {
+        let vis = 0;
+        document.querySelectorAll('#tbody-masiva tr').forEach(row => {
+            const nombre = (row.dataset.nombre || '').toLowerCase();
+            const estado = row.dataset.estado || '';
+            const show = nombre.includes(q) && (filtroActivo === 'todos' || estado === filtroActivo);
+            row.style.display = show ? '' : 'none';
+            if (show) vis++;
+        });
+    } else {
+        let vis = 0;
+        document.querySelectorAll('#sellada-rows .sellada-row').forEach(row => {
+            const nombre = (row.dataset.nombre || '').toLowerCase();
+            const estado = row.dataset.estado || '';
+            const show = nombre.includes(q) && (filtroActivo === 'todos' || estado === filtroActivo);
+            row.style.display = show ? '' : 'none';
+            if (show) vis++;
+        });
+        const nr = document.getElementById('no-results');
+        if (nr) nr.style.display = vis === 0 ? 'block' : 'none';
+    }
+}
+
+/* ── MODAL */
+function abrirModal()  { document.getElementById('modal-nov').classList.add('open'); }
+function cerrarModal() { document.getElementById('modal-nov').classList.remove('open'); }
+
+/* ── ESCANEAR */
+function escanear() {
+    if (rutaFinalizada) {
+        toast('Planilla cerrada 🏁', 'Esta planilla ya fue completada', 'warning');
+        return;
+    }
+    const input  = document.getElementById('scanner');
+    const codigo = input.value.trim();
+    if (!codigo) {
+        toast('Código vacío', 'Ingresa o escanea un código válido', 'warning');
+        input.focus(); return;
+    }
+
+    const btn = document.getElementById('btn-scan');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-spinner"></span> Procesando...';
+
+    document.getElementById('scan-overlay').style.display = 'flex';
+
+    /* Guardar código antes de limpiar el campo */
+    const codigoEnviado = codigo;
+    input.value = '';
+
+    /* Controlador de abort para timeout de 10 segundos */
+    const controller = new AbortController();
+    const timeoutId  = setTimeout(() => controller.abort(), 10000);
+
+    fetch('/scan', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body:    `codigo=${encodeURIComponent(codigoEnviado)}&ruta_id=${encodeURIComponent(RUTA_ACTUAL)}`,
+        signal:  controller.signal,
+    })
+    .then(r => {
+        clearTimeout(timeoutId);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+    })
+    .then(data => {
+        btn.disabled  = false;
+        btn.innerHTML = '⚡ Escanear';
+        document.getElementById('scan-overlay').style.display = 'none';
+        input.focus();
+        /* ── Ejecutar handleScan en un try/catch propio para que cualquier
+           error de JS dentro de él NO sea confundido con un error de red. */
+        try {
+            handleScan(data, codigoEnviado);
+        } catch (jsErr) {
+            console.error('[handleScan] Error interno:', jsErr);
+            toast('Error al procesar respuesta', jsErr.message, 'warning');
+        }
+    })
+    .catch(err => {
+        clearTimeout(timeoutId);
+        btn.disabled  = false;
+        btn.innerHTML = '⚡ Escanear';
+        document.getElementById('scan-overlay').style.display = 'none';
+        input.focus();
+        /* Solo llega aquí si hubo un error REAL de red o timeout */
+        if (err.name === 'AbortError') {
+            toast('Tiempo agotado', 'El servidor tardó demasiado — intenta de nuevo', 'warning');
+        } else {
+            toast('Error de conexión', 'No se pudo contactar el servidor', 'error');
+        }
+    });
+}
+
+/* ── HANDLE SCAN */
+function handleScan(data, codigoOriginal) {
+    if (!data.ok) {
+        try { document.getElementById('beep-err').play(); } catch(e) {}
+        flashScan('error');
+        const tipos = {
+            'duplicado':           { title: 'Cubeta Duplicada',        type: 'warning' },
+            'codigo_invalido':     { title: 'Código No Reconocido',    type: 'error'   },
+            'ruta_finalizada':     { title: 'Planilla Finalizada',     type: 'info'    },
+            'producto_no_en_ruta': { title: 'Producto No Corresponde', type: 'warning' },
+            'ruta_invalida':       { title: 'Error de Ruta',           type: 'error'   },
+            'codigo_vacio':        { title: 'Código Vacío',            type: 'warning' },
+        };
+        const info = tipos[data.tipo] || { title: 'Error de Escaneo', type: 'error' };
+        toast(info.title, data.mensaje, info.type);
+        const errEl = document.getElementById('st-err');
+        if (errEl && data.errores !== undefined) errEl.textContent = data.errores;
+        if (data.historial) renderHistorial(data.historial, true);
+        return;
+    }
+
+    try { document.getElementById('beep-ok').play(); } catch(e) {}
+    flashScan('success');
+
+    if (data.ya_estaba_completo)       toast('Producto Ya Completo', data.msg_producto, 'warning');
+    else if (data.producto_completado) toast('¡Producto Completado! 🎯', data.msg_producto, 'success');
+    else                               toast('Registrado ✔', data.msg_producto, 'success');
+
+    /* Rótulo — usar ?? '' para evitar "null" / "undefined" en pantalla */
+    const rotulo = document.getElementById('rotulo');
+    if (rotulo) {
+        rotulo.style.display = 'block';
+        document.getElementById('rotulo-grid').innerHTML = `
+            <div class="rotulo-field"><div class="lbl">SELL-ID</div><div class="val sell">${data.sell_id   ?? '—'}</div></div>
+            <div class="rotulo-field"><div class="lbl">Producto</div><div class="val">${data.producto   ?? '—'}</div></div>
+            <div class="rotulo-field"><div class="lbl">Droguería</div><div class="val">${data.drogeria   ?? '—'}</div></div>
+            <div class="rotulo-field"><div class="lbl">Cantidad</div><div class="val">${data.cantidad   ?? 0}</div></div>
+            <div class="rotulo-field"><div class="lbl">Cubeta</div><div class="val" style="font-family:var(--mono);">${data.codigo ?? codigoOriginal}</div></div>
+            <div class="rotulo-field"><div class="lbl">Ciudad</div><div class="val">${data.ciudad     ?? '—'}</div></div>
+        `;
+    }
+
+    /* Progreso — stats puede venir como objeto vacío en edge cases */
+    const stats = data.stats || {};
+    const pct   = stats.porcentaje ?? 0;
+    const barra = document.getElementById('barra-main');
+    if (barra) {
+        barra.style.width = pct + '%';
+        barra.className   = 'progress-bar' + (pct >= 100 ? ' full' : pct >= 50 ? ' mid' : '');
+    }
+    const pctLbl = document.getElementById('pct-lbl');
+    if (pctLbl) pctLbl.textContent = pct + '%';
+
+    if (data.inicio) { const el = document.getElementById('hora-inicio'); if (el) el.textContent = data.inicio; }
+    if (data.fin)    { const el = document.getElementById('hora-fin');    if (el) el.textContent = data.fin;    }
+
+    actualizarEstado(data.estado || 'en_proceso');
+
+    const statMap = {
+        'st-total': stats.total_items,     'st-comp':  stats.completados,
+        'st-falt':  stats.faltantes,       'st-pok':   stats.prods_completos,
+        'st-tprod': stats.total_prods,     'st-err':   stats.errores,
+        'st-sell':  stats.selladas_actual, 'st-pct':   (stats.porcentaje ?? 0) + '%',
+    };
+    Object.entries(statMap).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.textContent = val;
+    });
+
+    scanCount = stats.selladas_actual ?? scanCount;
+    const badgeEsc = document.getElementById('badge-esc');
+    if (badgeEsc) badgeEsc.textContent = scanCount + ' escaneos';
+
+    if (ES_MASIVA) actualizarMasiva(data.productos || []);
+    else           actualizarSelladaList(data.productos || []);
+
+    /* Actualizar historial */
+    if (data.historial) renderHistorial(data.historial, true);
+
+    if (data.finalizada_ahora) {
+        rutaFinalizada = true;
+        setTimeout(() => toast('🎉 Planilla Completada', 'Todos los productos fueron procesados exitosamente', 'success'), 400);
+    }
+}
+
+/* ── ESTADO BADGE */
+function actualizarEstado(estado) {
+    const badge = document.getElementById('badge-estado');
+    const lbl   = document.getElementById('lbl-estado');
+    const labels = { pendiente:'Pendiente', en_proceso:'En proceso', finalizada:'Finalizada' };
+    badge.className = `badge estado-${estado}`;
+    lbl.textContent = labels[estado] || estado;
+    const dot = badge.querySelector('.dot-estado');
+    if (dot) dot.className = `dot-estado dot-${estado}`;
+}
+
+/* ── ACTUALIZAR SELLADA LIST */
+function actualizarSelladaList(productos) {
+    document.querySelectorAll('#sellada-rows .sellada-row').forEach(row => {
+        const nombre = row.dataset.nombre;
+        const idx    = row.dataset.index;
+        const p = productos.find(x => x.nombre === nombre);
+        if (!p) return;
+
+        const pct = p.total > 0 ? Math.round((p.actual / p.total) * 100) : 0;
+        const cls = p.actual >= p.total ? 'completo' : p.actual > 0 ? 'en-proceso' : 'pendiente';
+
+        const countEl = document.getElementById(`count-${idx}`);
+        if (countEl) {
+            countEl.textContent = p.actual;
+            countEl.className = 'sr-num' + (p.actual >= p.total ? ' highlight' : '');
+        }
+
+        const pb = document.getElementById(`pbar-${idx}`);
+        if (pb) {
+            pb.style.width = pct + '%';
+            pb.className = 'progress-bar' + (pct>=100?' full':pct>0?' mid':'');
+        }
+
+        row.className = `sellada-row ${cls}`;
+        row.dataset.estado = cls;
+
+        const statusEl = row.querySelector('.sr-status');
+        if (statusEl) {
+            if (p.actual >= p.total)
+                statusEl.innerHTML = '<span class="badge badge-green">✅ OK</span>';
+            else if (p.actual > 0)
+                statusEl.innerHTML = '<span class="badge badge-yellow">🟡 Parcial</span>';
+            else
+                statusEl.innerHTML = '<span class="badge badge-gray">⬜ Pend.</span>';
+        }
+    });
+    filtrarProductos();
+}
+
+/* ── ACTUALIZAR TABLA MASIVA */
+function actualizarMasiva(productos) {
+    document.querySelectorAll('#tbody-masiva tr').forEach((row, idx) => {
+        const nombre = row.dataset.nombre;
+        const p = productos.find(x => x.nombre === nombre);
+        if (!p) return;
+        const pct = p.total > 0 ? Math.round((p.actual / p.total) * 100) : 0;
+        const cls = p.actual >= p.total ? 'completo' : p.actual > 0 ? 'en-proceso' : 'pendiente';
+        row.dataset.estado = cls;
+        const ma = document.getElementById(`ma-${idx}`);
+        const mp = document.getElementById(`mp-${idx}`);
+        const ms = document.getElementById(`ms-${idx}`);
+        if (ma) ma.textContent = p.actual;
+        if (mp) { mp.style.width = pct+'%'; mp.className = 'progress-bar'+(pct>=100?' full':''); }
+        if (ms) {
+            if      (p.actual >= p.total) ms.innerHTML = '<span class="badge badge-green">✅ OK</span>';
+            else if (p.actual > 0)        ms.innerHTML = '<span class="badge badge-yellow">🟡 Parcial</span>';
+            else                          ms.innerHTML = '<span class="badge badge-gray">⬜ Pend.</span>';
+        }
+    });
+    filtrarProductos();
+}
+
+/* ── HISTORIAL
+   BUG FIX: se corrigió el problema que impedía mostrar registros
+   después de escanear.
+
+   Causas del bug original:
+   1. El filtro de fecha quedaba activo (ej: "2026-05-16") y filtraba
+      los nuevos registros de hoy, dejando la tabla vacía.
+   2. cargarFechasDisponibles() era async: si fallaba el fetch, el
+      historial tampoco se mostraba.
+
+   Solución:
+   - Cuando llega historial nuevo de un scan (esActualizacion=true),
+     se resetea el selector a "Todos los días" antes de filtrar.
+   - La carga inicial siempre pinta la tabla directamente.
+   - cargarFechasDisponibles() sigue funcionando para el selector
+     multi-día pero ya no bloquea el render.
+*/
+function renderHistorial(historial, esActualizacion) {
+    /* 1. Actualizar copia maestra SIEMPRE que llegue historial nuevo */
+    if (esActualizacion) {
+        _historialCompleto = historial || [];
+        /* Resetear selector de fecha a "Todos" para que los nuevos
+           registros aparezcan de inmediato sin importar qué fecha
+           estaba seleccionada antes. */
+        const sel = document.getElementById('hist-fecha-sel');
+        if (sel) sel.value = '';
+        /* Actualizar el selector en segundo plano (no bloquea el render) */
+        cargarFechasDisponibles();
+    } else if (_historialCompleto.length === 0 && historial && historial.length > 0) {
+        _historialCompleto = historial;
+    }
+
+    /* 2. Aplicar filtros activos (fecha + solo errores) */
+    const fechaSel    = document.getElementById('hist-fecha-sel')?.value  || '';
+    const soloErrores = document.getElementById('hist-solo-errores')?.checked || false;
+    let filtrado = [..._historialCompleto];
+    if (fechaSel)    filtrado = filtrado.filter(h => (h.fecha || '') === fechaSel);
+    if (soloErrores) filtrado = filtrado.filter(h => !!h.error);
+
+    /* 3. Actualizar info de filtro */
+    const infoEl = document.getElementById('hist-filtro-info');
+    if (infoEl) {
+        infoEl.textContent = (fechaSel || soloErrores)
+            ? `Mostrando ${filtrado.length} de ${_historialCompleto.length}`
+            : '';
+    }
+
+    /* 4. Pintar tabla */
+    const tbody = document.getElementById('tabla-hist');
+    const badge = document.getElementById('badge-hist');
+    if (!tbody || !badge) return;
+
+    badge.textContent = filtrado.length + ' registro' + (filtrado.length !== 1 ? 's' : '');
+
+    if (!filtrado.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:26px;font-size:.82rem;">' +
+            (soloErrores || fechaSel ? 'Sin registros para el filtro activo' : 'Sin escaneos aún') +
+            '</td></tr>';
+        return;
+    }
+
+    /* Más recientes primero, máx 100 visibles en masiva */
+    const ordenados = [...filtrado].reverse();
+    const visibles  = ES_MASIVA ? ordenados.slice(0, 100) : ordenados;
+
+    tbody.innerHTML = '';
+    visibles.forEach(item => {
+        const tr = document.createElement('tr');
+        if (item.error) tr.className = 'error-row';
+        const sellBadge = item.sell_id
+            ? `<span class="sell-id">${item.sell_id}</span>`
+            : '<span style="color:var(--text-4);">—</span>';
+        const resultBadge = item.error
+            ? `<span class="badge badge-red" title="${item.mensaje || ''}">${(item.mensaje || 'Error').slice(0, 28)}</span>`
+            : `<span class="badge badge-green">✅ OK</span>`;
+        tr.innerHTML = `
+            <td>${sellBadge}</td>
+            <td style="font-family:var(--mono);font-size:.72rem;color:var(--text-3);">${item.hora || '—'}</td>
+            <td style="font-family:var(--mono);font-size:.75rem;">${item.cubeta || '—'}</td>
+            <td style="font-size:.8rem;">${item.producto || '—'}</td>
+            <td style="text-align:center;font-family:var(--mono);font-weight:700;color:var(--accent-600);">${item.cantidad ?? 0}</td>
+            <td>${resultBadge}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    if (ES_MASIVA && filtrado.length > 100) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="6" style="text-align:center;color:var(--text-4);font-size:.73rem;padding:8px;">… ${filtrado.length - 100} registros anteriores no mostrados</td>`;
+        tbody.appendChild(tr);
+    }
+}
+
+/* ── NOVEDAD */
+function enviarNovedad() {
+    const obs = document.getElementById('obs-nov').value.trim();
+    if (!obs) { toast('Campo requerido', 'Escribe una observación antes de enviar', 'warning'); return; }
+    fetch('/alerta', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            tipo:        document.getElementById('tipo-nov').value,
+            accion:      document.getElementById('accion-nov').value,
+            observacion: obs,
+            ruta_id:     RUTA_ACTUAL,
+        })
+    })
+    .then(r => r.json())
+    .then(() => {
+        toast('Novedad Enviada', 'El administrador fue notificado', 'warning');
+        cerrarModal();
+        document.getElementById('obs-nov').value = '';
+    })
+    .catch(() => toast('Error', 'No se pudo enviar la novedad', 'error'));
+}
+
+/* ── TECLADO */
+document.getElementById('scanner').addEventListener('keypress', e => {
+    if (e.key === 'Enter') { e.preventDefault(); escanear(); }
+});
+
+/* Re-enfocar el campo scanner si el usuario hace clic en cualquier parte
+   de la página que no sea un input, select, button o textarea.
+   Esto garantiza que el lector QR siempre escriba en el campo correcto. */
+document.addEventListener('click', e => {
+    const tag = e.target.tagName;
+    if (!['INPUT','SELECT','BUTTON','TEXTAREA','A','LABEL'].includes(tag)) {
+        document.getElementById('scanner').focus();
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') cerrarModal();
+    if (e.key === 'F2') {
+        e.preventDefault();
+        document.getElementById('scanner').focus();
+    }
+});
+
+/* ══════════════════════════════════════════════════════════
+   HISTORIAL MULTI-DÍA
+   ══════════════════════════════════════════════════════════ */
+
+/* Historial completo en memoria (todas las fechas) */
+let _historialCompleto = [];
+
+/* Cargar las fechas disponibles — solo actualiza el selector,
+   NO bloquea ni condiciona el render del historial */
+function cargarFechasDisponibles() {
+    fetch('/api/historial_fechas/' + RUTA_ACTUAL)
+    .then(r => r.json())
+    .then(d => {
+        if (!d.ok || !d.fechas.length) return;
+        const sel = document.getElementById('hist-fecha-sel');
+        if (!sel) return;
+        const valorActual = sel.value;  // preservar selección actual
+        sel.innerHTML = '<option value="">📅 Todos los días</option>';
+        d.fechas.forEach(f => {
+            const op  = document.createElement('option');
+            op.value  = f.fecha;
+            const [y,m,day] = f.fecha.split('-');
+            const dt  = new Date(y, m-1, day);
+            const lbl = dt.toLocaleDateString('es-CO', {weekday:'short', day:'numeric', month:'short'});
+            op.textContent = `${lbl}  (${f.total})`;
+            sel.appendChild(op);
+        });
+        /* Restaurar selección solo si la fecha sigue existiendo */
+        if (valorActual && [...sel.options].some(o => o.value === valorActual)) {
+            sel.value = valorActual;
+        }
+    })
+    .catch(() => {});
+}
+
+/* Filtrar el historial en memoria por fecha y/o errores */
+function filtrarHistorialFecha() {
+    renderHistorial(_historialCompleto, false);
+}
+
+/* ── CARGAR HISTORIAL INICIAL ────────────────────────────────
+   BUG FIX: se renderiza SIEMPRE, no solo cuando hay registros.
+   Esto garantiza que la tabla muestre "Sin escaneos" con el
+   mensaje correcto, y que cuando existan registros se muestren
+   inmediatamente sin esperar el fetch de fechas.             */
+(function inicializarHistorial() {
+    const historialInicial = {{ ruta_actual.get('historial', []) | tojson }};
+    _historialCompleto = Array.isArray(historialInicial) ? historialInicial : [];
+    /* Renderizar la tabla con los datos de Jinja (sincrónico, sin fetch) */
+    renderHistorial(_historialCompleto, false);
+    /* Cargar selector de fechas en segundo plano */
+    if (_historialCompleto.length > 0) {
+        cargarFechasDisponibles();
+    }
+})();
+</script>
+</body>
+</html>

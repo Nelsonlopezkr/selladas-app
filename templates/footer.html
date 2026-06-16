@@ -1,0 +1,94 @@
+{% macro footer() %}
+<footer class="app-footer">
+    <div class="footer-container">
+
+        <!-- Sección izquierda: Branding -->
+        <div class="footer-brand-section">
+            <div class="footer-logo">
+                <div class="footer-icon">💊</div>
+                <div class="footer-brand-text">
+                    <div class="footer-company">COOPIDROGAS</div>
+                    <div class="footer-tagline">Sistema de Control de Selladas</div>
+                </div>
+            </div>
+            <div class="footer-description">
+                Plataforma tecnológica para la optimización logística y trazabilidad
+                completa de selladas en operaciones de distribución farmacéutica.
+            </div>
+            <div class="footer-legal">
+                <div>© 2026 Nelson Lopez. Todos los derechos reservados.</div>
+                <div class="footer-legal-links">
+                    <a href="/manual">Términos de Uso</a>
+                    <span>•</span>
+                    <a href="/manual">Privacidad</a>
+                    <span>•</span>
+                    <a href="/manual">Documentación</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección central: Links -->
+        <div class="footer-links-section">
+            <div class="footer-column">
+                <div class="footer-column-title">Navegación</div>
+                <ul class="footer-links-list">
+                    <li><a href="/ruta">🗺️ Vista Operario</a></li>
+                    <li><a href="/admin">⚙️ Panel Admin</a></li>
+                    <li><a href="/reportes">📊 Reportes</a></li>
+                    <li><a href="/dashboard">📈 Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <div class="footer-column-title">Soporte</div>
+                <ul class="footer-links-list">
+                    <li><a href="/manual">📖 Manual</a></li>
+                    <li><a href="/manual#sec-faq">💬 Ayuda / FAQ</a></li>
+                    <li><a href="/manual#sec-op-escaneo">🎓 Guía de Escaneo</a></li>
+                    <li><a href="/manual#sec-soporte">📞 Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sección derecha: Info técnica -->
+        <div class="footer-info-section">
+            <div class="footer-column">
+                <div class="footer-column-title">Sistema</div>
+                <div class="footer-info-grid">
+                    <div class="footer-info-item">
+                        <div class="footer-info-label">Versión</div>
+                        <div class="footer-info-value"><span class="version-badge">v2.0.0</span></div>
+                    </div>
+                    <div class="footer-info-item">
+                        <div class="footer-info-label">Entorno</div>
+                        <div class="footer-info-value"><span class="env-badge">Producción</span></div>
+                    </div>
+                    <div class="footer-info-item">
+                        <div class="footer-info-label">Actualización</div>
+                        <div class="footer-info-value">Mayo 2026</div>
+                    </div>
+                    <div class="footer-info-item">
+                        <div class="footer-info-label">Estado</div>
+                        <div class="footer-info-value">
+                            <span class="status-badge status-online">
+                                <span class="status-dot"></span>
+                                Operativo
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-contact">
+                <div class="footer-column-title">Desarrollado por</div>
+                <div class="footer-developer">
+                    <strong>Nelson Lopez</strong>
+                    <div class="footer-developer-role">Ingeniero de Sistemas</div>
+                </div>
+                <div class="footer-location">
+                    <span>📍</span> Bogotá, Colombia
+                </div>
+            </div>
+        </div>
+
+    </div>
+</footer>
+{% endmacro %}
